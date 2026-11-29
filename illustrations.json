@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29T11:14:07.747Z",
+  "updatedAt": "2026-11-29T12:16:15.324Z",
   "files": [
     {
       "id": "1-yOHtZx94ukioXdAfq4mKaiiFsX3lZEC",
@@ -311,6 +311,36 @@
       "id": "1T1H1JM0inLO1n3UD_Fs9hgGLgiAQU7e3",
       "name": "adulate.png",
       "modifiedTime": "2026-11-29T11:11:44.457Z"
+    },
+    {
+      "id": "1Tu7NPWRKBnivoQiMGMj5a6fgwpTY5ox-",
+      "name": "adversary.png",
+      "modifiedTime": "2026-11-29T12:15:43.127Z"
+    },
+    {
+      "id": "1MuL-pOQjDhotQb9d17zcRwqGjKbJge71",
+      "name": "adverse.png",
+      "modifiedTime": "2026-11-29T12:15:35.961Z"
+    },
+    {
+      "id": "1_tGHkC_HXwCUaQkFG5-gWZhO3V7v2BVU",
+      "name": "advocate.png",
+      "modifiedTime": "2026-11-29T12:15:50.533Z"
+    },
+    {
+      "id": "190PhYsMEmDIpnR8hyRQ8BFcIJ-ikllxC",
+      "name": "affable.png",
+      "modifiedTime": "2026-11-29T12:15:30.323Z"
+    },
+    {
+      "id": "1aQuGFkzFhujjjfQ2TwqDv1nFTUvQxvpY",
+      "name": "affinity.png",
+      "modifiedTime": "2026-11-29T12:15:20.130Z"
+    },
+    {
+      "id": "18zBT-4Xg8Y3fpsDN58EasRXhpiWTHpeR",
+      "name": "affix.png",
+      "modifiedTime": "2026-11-29T12:15:58.970Z"
     }
   ]
 }
