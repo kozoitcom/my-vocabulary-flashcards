@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T10:56:11.918Z",
+  "updatedAt": "2026-11-30T12:59:48.056Z",
   "files": [
     {
       "id": "1-yOHtZx94ukioXdAfq4mKaiiFsX3lZEC",
@@ -1062,5 +1062,63 @@
       "name": "beneficiary.png",
       "modifiedTime": "2026-11-30T10:55:30.392Z"
     }
-  ]
+  ],
+  "decks": {
+    "eiken-pre2": {
+      "spreadsheetId": "1Yrp7lXHH0AamoxGqARX5ipujmYfmirXaPd8OuQKxXTY",
+      "folderId": "1-ZDti9zio8pHx2bE__EUcqZzTXXCBhHe",
+      "files": [
+        {
+          "id": "1mtiUQokQH4Fj_j7YSXkhBfbopD7EthDI",
+          "name": "advantage.png",
+          "modifiedTime": "2026-11-30T12:33:04.755Z"
+        },
+        {
+          "id": "1gDulmywAmgrjjLtvHe_ciUh6dab-6649",
+          "name": "announce.png",
+          "modifiedTime": "2026-11-30T12:32:58.242Z"
+        },
+        {
+          "id": "1ZQbOgPUFi2hdRcwp423Cxa-umz9DAe8i",
+          "name": "achieve.png",
+          "modifiedTime": "2026-11-30T12:32:52.583Z"
+        },
+        {
+          "id": "1N_L4pHn0ovPV5Y1s4gXEWlP3HFNkceIu",
+          "name": "affect.png",
+          "modifiedTime": "2026-11-30T12:32:45.913Z"
+        },
+        {
+          "id": "1YPqYkoe4Sf4mRf9d6voH9F8Fjhssh0sr",
+          "name": "allow.png",
+          "modifiedTime": "2026-11-30T12:32:39.757Z"
+        },
+        {
+          "id": "109GNFs_aeEWlEFUqOAYUeKBaW5LJnfKS",
+          "name": "amount.png",
+          "modifiedTime": "2026-11-30T12:32:33.657Z"
+        },
+        {
+          "id": "15hS2DB1C_ohsLaMOHypN8mzmIu7uNcWG",
+          "name": "behavior.png",
+          "modifiedTime": "2026-11-30T12:31:07.428Z"
+        },
+        {
+          "id": "1m8Or3LCk0ExDhpWr9Ai8GrNmlYoGztdt",
+          "name": "avoid.png",
+          "modifiedTime": "2026-11-30T12:31:01.180Z"
+        },
+        {
+          "id": "1P5f4rpsktAWBsGSNs4W3JGus3iTdODyO",
+          "name": "apply.png",
+          "modifiedTime": "2026-11-30T12:30:54.380Z"
+        },
+        {
+          "id": "1PVcfg5ZM50E8iNAd3Ulc1h_BLUjC4Koi",
+          "name": "appear.png",
+          "modifiedTime": "2026-11-30T12:30:47.969Z"
+        }
+      ]
+    }
+  }
 }
