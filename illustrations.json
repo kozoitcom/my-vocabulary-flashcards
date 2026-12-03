@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T12:59:48.056Z",
+  "updatedAt": "2026-12-03T03:50:58.098Z",
   "files": [
     {
       "id": "1-yOHtZx94ukioXdAfq4mKaiiFsX3lZEC",
@@ -3565,5 +3565,15 @@
         }
       ]
     }
-  }
+  },
+  "backFiles": [
+    {
+      "name": "abate.png",
+      "id": "1pXznN10d0W-dca1r3iDLBZTdHml-rLfT"
+    },
+    {
+      "name": "abdicate.png",
+      "id": "1SyREF7OkuVbd3mvzfj3o91saaZkyr8gK"
+    }
+  ]
 }
