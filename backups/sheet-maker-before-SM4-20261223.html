@@ -1,0 +1,85 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Learning 教材シート作成 SM3</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#1d3049;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:760px;margin:auto;padding:16px}header{display:flex;gap:10px;align-items:center;justify-content:space-between}h1{font-size:23px;margin:10px 0}h2{font-size:19px;margin:0 0 12px}.version{font-size:12px;color:#52657c}fieldset{border:1px solid #d7e3f0;border-radius:14px;background:#fff;padding:16px;margin:16px 0;min-width:0}legend{font-weight:750;padding:0 6px}label{display:block;font-size:15px;font-weight:650;margin:12px 0 6px}input,select,textarea{display:block;width:100%;min-width:0;padding:12px;font:16px system-ui;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1d3049}textarea{line-height:1.5;resize:vertical}button,.button{display:inline-block;border:1px solid #cbd8e8;border-radius:9px;background:#eef4ff;color:#1765d1;padding:12px;font:700 15px system-ui;text-decoration:none;cursor:pointer}button.primary{background:#1765d1;color:white;border-color:#1765d1}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>div{min-width:0}.note{font-size:13px;color:#52657c;line-height:1.6}.hidden{display:none!important}.preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview img{max-width:100%;max-height:200px;display:block;object-fit:contain}.preview figcaption{font-size:12px;overflow-wrap:anywhere}.preview figure{margin:0}#status{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}#folderLink{overflow-wrap:anywhere}#templateName,#imagesName{overflow-wrap:anywhere}.check{display:flex;align-items:center;gap:8px}.check input{width:20px;flex:0 0 20px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+</style></head><body><main class="wrap"><header><h1>教材シート作成 <span class="version">SM3</span></h1><a class="button" href="my-learning.html?v=100">学習に戻る</a></header>
+<p class="note">見本と設定から、GPTに渡すスプレッドシート作成依頼文を準備します。依頼文・添付ファイルをこのチャットに送って作成します。設定と選択ファイルはこの端末に自動保存します。ブラウザのデータ削除時は消えるため、元ファイルは保管してください。</p>
+<form id="requestForm">
+<fieldset><legend>① 見本のスプレッドシート</legend>
+<label for="templateFile">見本ファイルを選ぶ（Excel・CSV・ODS）</label><input id="templateFile" type="file" accept=".xlsx,.xls,.csv,.ods"><p id="templateName" class="note"></p>
+<label for="templateUrl">または、見本のGoogleスプレッドシートURL</label><input id="templateUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit">
+<label for="templateTab">見本のタブ名（複数ある場合）</label><input id="templateTab" type="text" placeholder="例：英検1級 Vol.01">
+<label for="headers">項目・列名の追加指定（任意）</label><textarea id="headers" rows="3" placeholder="空欄なら、見本の項目・列順・書式をそのまま基準にします。"></textarea>
+<p class="note">選んだファイルは、この画面からGPTに自動送信されません。依頼文と一緒に、実際の見本ファイルもGPTへ添付してください。</p>
+</fieldset>
+<fieldset><legend>② 作成する単語</legend>
+<label for="wordSource">単語の用意方法</label><select id="wordSource"><option value="ai">AIに単語を選んでもらう</option><option value="images">画像ファイルから単語を読み取る</option></select>
+<div id="aiFields"><label for="level">対象レベル・テーマ</label><input id="level" type="text" placeholder="例：英検準2級、大学入試、ビジネス英語"><p class="note">対象に合う単語をAIに選んでもらい、見本の各項目を作成します。</p></div>
+<div id="imageFields" class="hidden"><label for="wordImages">単語が載っている画像を選ぶ（複数可）</label><input id="wordImages" type="file" multiple accept="image/png,image/jpeg,image/webp"><button id="clearImages" type="button" style="margin-top:10px" disabled>選択画像をすべて外す</button><p class="note">外す操作はこの画面の選択だけに反映します。元の画像ファイルは削除しません。</p><p id="imagesName" class="note"></p><div id="imagePreview" class="preview"></div><label for="imageOrder">読み取る順番</label><select id="imageOrder"><option value="selected">表示されたファイル順・各画像は上から下</option><option value="printed">画像内の番号順</option></select><p class="note">画像も依頼文と一緒にGPTへ添付してください。不鮮明な語は推測で確定しないよう依頼します。</p></div>
+<div class="grid"><div><label for="wordCount">作成する単語数</label><input id="wordCount" type="number" value="100" min="1" max="5000" step="1" required></div><div><label for="startNumber">教材の開始番号</label><input id="startNumber" type="number" value="1" min="1" step="1" required></div></div>
+<label for="extra">単語選定・内容の追加指示（任意）</label><textarea id="extra" rows="3" placeholder="例：句動詞も含める／簡単な米国英語の例文にする"></textarea>
+</fieldset>
+<fieldset><legend>③ 新しいシートの保存先</legend>
+<label for="newName">新しく作るファイル名</label><input id="newName" type="text" placeholder="例：英検準2級 Vol.01 100語" required>
+<label for="newTab">新しく作るタブ名</label><input id="newTab" type="text" placeholder="例：英検準2級 Vol.01" required>
+<label for="outputType">作成形式</label><select id="outputType"><option value="google">Googleスプレッドシート</option><option value="xlsx">Excel（.xlsx）</option></select>
+<label for="folderUrl">保存先Google DriveフォルダURL</label><input id="folderUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" required>
+<div class="row" style="margin-top:10px"><button id="saveSettings" type="button">設定を保存</button><a id="folderLink" target="_blank" rel="noopener" hidden>保存先フォルダを開く</a></div>
+<p class="note">設定・選択したファイルは変更時にこの端末・ブラウザへ自動保存します。新しい教材は、指定したフォルダへ別ファイルとして作成するよう依頼します。</p>
+</fieldset>
+<fieldset><legend>④ 依頼文を作成・コピー</legend>
+<button class="primary" type="submit">シート作成の依頼文を準備</button>
+<label for="output">GPTに貼り付ける依頼文（保存先URLを含む）</label><textarea id="output" rows="14" readonly></textarea>
+<div class="row" style="margin-top:12px"><button id="copyRequest" type="button" class="primary">依頼文をコピー</button><a class="button" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div>
+<p class="note">コピーした依頼文と、見本シート・読み取り用画像をGPTへ送ってください。ボタンだけで教材の作成やDrive保存は実行されません。</p>
+</fieldset></form><p id="status" role="status" aria-live="polite"></p></main>
+<script>
+const $=id=>document.getElementById(id),settingsKey='my-learning-sheet-maker-v1';
+const fields=['templateUrl','templateTab','headers','wordSource','level','wordCount','startNumber','extra','newName','newTab','outputType','folderUrl','imageOrder'];
+let template=null,photos=[],previewUrls=[];
+function folderId(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='drive.google.com'?u.pathname.match(/\/folders\/([\w-]+)/)?.[1]||'':''}catch{return ''}}
+function sheetUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='docs.google.com'&&/^\/spreadsheets\/d\/[\w-]+/.test(u.pathname)}catch{return false}}
+function showStatus(text){$('status').textContent=text}
+function updateSource(){const isImages=$('wordSource').value==='images';$('imageFields').classList.toggle('hidden',!isImages);$('aiFields').classList.toggle('hidden',isImages)}
+function updateFolder(){const id=folderId($('folderUrl').value);$('folderLink').hidden=!id;if(id)$('folderLink').href='https://drive.google.com/drive/folders/'+id}
+function persist(){const settings=Object.fromEntries(fields.map(id=>[id,$(id).value]));localStorage.setItem(settingsKey,JSON.stringify(settings))}
+function invalidate(){$('output').value='';showStatus('設定を変更しました。「シート作成の依頼文を準備」を押して更新してください。')}
+try{const settings=JSON.parse(localStorage.getItem(settingsKey)||'{}');for(const id of fields)if(typeof settings[id]==='string')$(id).value=settings[id]}catch(e){showStatus('保存設定を読み込めませんでした。入力してご利用ください。')}
+updateSource();updateFolder();
+for(const id of fields)$(id).addEventListener('input',()=>{invalidate();if(id==='wordSource')updateSource();if(id==='folderUrl')updateFolder()});
+$('templateFile').onchange=()=>{const file=$('templateFile').files[0];if(file&&!/\.(xlsx|xls|csv|ods)$/i.test(file.name)){showStatus('Excel・CSV・ODSファイルを選んでください。');$('templateFile').value='';template=null;$('templateName').textContent='';invalidate();showStatus('Excel・CSV・ODSファイルを選んでください。');return}template=file||null;$('templateName').textContent=template?'選択中：'+template.name+'（GPTにも添付してください）':'';invalidate()};
+function renderPhotos(){
+ for(const url of previewUrls)URL.revokeObjectURL(url);previewUrls=[];$('imagePreview').replaceChildren();
+ photos.forEach((file,index)=>{const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption'),remove=document.createElement('button');const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;img.alt=file.name;caption.textContent=(index+1)+'. '+file.name;remove.type='button';remove.textContent='この画像を外す';remove.setAttribute('aria-label',file.name+'を選択から外す');remove.onclick=()=>replacePhotos(photos.filter((_,i)=>i!==index));figure.append(img,caption,remove);$('imagePreview').append(figure)});
+ $('imagesName').textContent=photos.length+'枚を選択（表示順でGPTにも添付してください）';$('clearImages').disabled=!photos.length;
+}
+function replacePhotos(next){photos=[...next];const transfer=new DataTransfer();for(const file of photos)transfer.items.add(file);$('wordImages').files=transfer.files;if(!photos.length)$('wordImages').value='';renderPhotos();invalidate();saveFiles()}
+$('clearImages').onclick=()=>replacePhotos([]);
+$('wordImages').onchange=()=>{photos=Array.from($('wordImages').files).filter(file=>['image/png','image/jpeg','image/webp'].includes(file.type)&&file.size<=20*1024*1024);const rejected=photos.length!==$('wordImages').files.length;renderPhotos();invalidate();if(rejected)showStatus('PNG・JPEG・WebP、1枚20MB以下の画像だけを選択しました。')};
+function makeRequest(){
+ const name=$('newName').value.trim(),tab=$('newTab').value.trim(),folder=folderId($('folderUrl').value),sample=$('templateUrl').value.trim(),source=$('wordSource').value,count=Number($('wordCount').value),start=Number($('startNumber').value);
+ if(!template&&!sample)throw Error('見本ファイルまたは見本スプレッドシートURLを指定してください。');
+ if(sample&&!sheetUrl(sample))throw Error('見本にはGoogleスプレッドシートのURLを指定してください。');
+ if(!name||!tab)throw Error('新しいファイル名とタブ名を入力してください。');
+ if(!folder)throw Error('保存先Google DriveフォルダのURLを入力してください。');
+ if(!Number.isInteger(count)||count<1||count>5000||!Number.isInteger(start)||start<1)throw Error('単語数は1〜5000、開始番号は1以上の整数で指定してください。');
+ if(source==='ai'&&!$('level').value.trim())throw Error('AIが選ぶ単語の対象レベル・テーマを入力してください。');
+ if(source==='images'&&!photos.length)throw Error('読み取り用の単語画像を選択してください。');
+ const lines=['【新規教材スプレッドシート作成・保存の依頼】','依頼ID：'+crypto.randomUUID(),'新しいファイル名：'+name,'新しいタブ名：'+tab,'作成形式：'+($('outputType').value==='google'?'Googleスプレッドシート':'Excel（.xlsx）'),'保存先Google DriveフォルダURL：https://drive.google.com/drive/folders/'+folder,'作成単語数：'+count+'語','教材の開始番号：'+start,'単語の用意方法：'+(source==='ai'?'AIによる単語選定':'添付画像から読み取り'),'見本シートファイル：'+(template?template.name+'（別途添付）':'なし'),'見本スプレッドシートURL：'+(sample||'なし'),'見本タブ名：'+($('templateTab').value.trim()||'未指定。複数のタブがある場合は、対象を確認してから作成してください。'),'','【見本・項目・書式】','見本の項目名・列順・書式・表示形式を基準に、新しい教材を別ファイルとして作成してください。見本の既存データを上書きしないでください。','項目の追加指定：'+($('headers').value.trim()||'なし。見本と同じ項目・列順を維持してください。'),'見本の単語データは教材の形式の参考とし、新規作成対象の単語に置き換えます。番号列がない場合は勝手に挿入せず、指定開始番号は教材の範囲・順序として扱ってください。',''];
+ if(source==='ai')lines.push('【AIに依頼する単語選定】','対象レベル・テーマ：'+$('level').value.trim(),'対象に適した異なる単語・熟語を指定語数分選び、見本の各項目を正確に作成してください。未確認の出題頻度・公式収録・語源を推測で断定しないでください。');
+ else lines.push('【添付画像からの単語読み取り】','画像ファイル（表示順）：'+photos.map((file,i)=>(i+1)+'. '+file.name).join(' ／ '),'読み取り順：'+($('imageOrder').value==='printed'?'画像内の番号順':'添付画像の表示順、各画像は上から下'),'画像に写っている単語・熟語を読み取り、元の順序と綴りを維持してください。重複は最初の出現を残し、不鮮明な箇所は推測で確定せず報告してください。','読み取れた語数と指定語数が異なる場合は不足・超過を報告してください。AIの単語で勝手に補わず、対象範囲を確認してください。');
+ lines.push('','【内容・保存・確認】','単語に対応する意味・同意語・例文・例文訳・コロケーションなど、見本にある項目を作成してください。画像URLの列は実際に登録済みのURLだけを使用し、未作成の画像については空欄にしてください。','既存の教材・画像・ファイル・学習記録・設定は変更・削除しないでください。同じ名前のファイルが保存先にあれば上書きせず、先に報告してください。','利用可能なGoogle Drive接続で指定フォルダに新規保存し、保存後にファイルの所在・項目・語数・単語の対応・文字切れを確認してください。フォルダ全体や教材の共有権限は勝手に変更しないでください。','接続や権限のため指定先に保存できない場合は、保存完了と報告せず、作成済み・保存未実施を区別してください。','追加指示：'+($('extra').value.trim()||'なし'),'','【GPTへ送る添付ファイル】',...(template?['見本シート：'+template.name]:[]),...(source==='images'?photos.map(file=>'単語画像：'+file.name):[]),'この画面で選択したファイルは自動送信されません。依頼文と一緒に実ファイルを添付します。');
+ return lines.join('\n')
+}
+$('requestForm').onsubmit=event=>{event.preventDefault();try{const text=makeRequest();persist();$('output').value=text;showStatus('依頼文を準備しました。コピーして、見本シート'+($('wordSource').value==='images'?'と単語画像':'')+'と一緒にGPTへ送ってください。');$('output').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){showStatus(e.message)}};
+$('saveSettings').onclick=()=>{try{if(!folderId($('folderUrl').value))throw Error('有効な保存先フォルダURLを入力してください。');persist();updateFolder();showStatus('入力設定をこの端末に保存しました。見本・画像ファイルも変更時に自動保存します。')}catch(e){showStatus(e.message)}};
+$('copyRequest').onclick=async()=>{try{if(!$('output').value)throw Error('先に依頼文を準備してください。');try{await navigator.clipboard.writeText($('output').value)}catch(e){$('output').focus();$('output').select();if(!document.execCommand('copy'))throw Error('自動コピーができません。選択された依頼文を手動でコピーしてください。')}showStatus('依頼文をコピーしました。見本シート・必要な画像を添付してGPTへ貼り付けてください。')}catch(e){showStatus(e.message)}};
+
+const fileDbName='my-learning-sheet-maker-files-v1';
+let restoringFiles=true,fileSaveQueue=Promise.resolve();
+function openFileDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(fileDbName,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function fileStore(mode,key,value){const db=await openFileDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('files',mode),s=tx.objectStore('files');let result;const r=mode==='readonly'?s.get(key):s.put(value,key);r.onsuccess=()=>result=r.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('ファイルの保存が中断されました'))})}finally{db.close()}}
+function saveFiles(){if(restoringFiles)return;const snapshot={template,photos:[...photos]};fileSaveQueue=fileSaveQueue.catch(()=>{}).then(()=>fileStore('readwrite','selection',snapshot)).then(()=>showStatus('設定・選択ファイルをこの端末に自動保存しました。')).catch(()=>showStatus('ファイルを保存できませんでした。容量・ブラウザ設定を確認してください。次回はファイルの再選択が必要です。'))}
+for(const id of fields)$(id).addEventListener('input',()=>{try{persist();showStatus('設定を自動保存しました。依頼文は準備ボタンで更新してください。')}catch(e){showStatus('設定を保存できませんでした。ブラウザの保存設定を確認してください。')}});
+for(const id of ['templateFile','wordImages']){const previous=$(id).onchange;$(id).onchange=()=>{previous();saveFiles()};$(id).disabled=true}
+(async()=>{try{const saved=await fileStore('readonly','selection');if(saved){for(const [id,files] of [['templateFile',saved.template?[saved.template]:[]],['wordImages',saved.photos||[]]]){const transfer=new DataTransfer();for(const f of files)transfer.items.add(f);$(id).files=transfer.files;$(id).onchange()}showStatus('保存済みの設定・選択ファイルを復元しました。')}}catch(e){showStatus('保存ファイルを復元できませんでした。見本・画像を選択してください。')}finally{restoringFiles=false;for(const id of ['templateFile','wordImages'])$(id).disabled=false}})();
+</script></body></html>
