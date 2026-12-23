@@ -98,7 +98,7 @@ body.is-fullscreen #aiImageBox .vocab-illustration{max-height:65dvh}
 .gm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.gm-preview{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:10px auto}
 #gmPrompt{width:100%;padding:10px;font:14px/1.5 system-ui;border:1px solid #cbd5e1;border-radius:10px}
 .gm-item{padding:12px;margin:10px 0;border:1px solid #d7e3f5;border-radius:10px}.gm-item img{max-height:180px;max-width:100%;display:block;margin:auto}
-body.image-manager #drivePanel,body.image-manager #selectorPanel,body.image-manager #studyPanel,body.image-manager .manager-entry{display:none!important}
+body.image-manager #drivePanel,body.image-manager #selectorPanel,body.image-manager #studyPanel,body.image-manager #dataPanel,body.image-manager .manager-entry{display:none!important}
 #gmStatus{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><main class="wrap">
 <h1>My Learning Ver.GD66</h1><div class="manager-entry"><button id="gmOpen" type="button" class="primary">▧ 画像作成・管理</button></div>
@@ -627,7 +627,7 @@ function gmCandidates(){const start=Number($('gmStart').value),count=Number($('g
 function gmSummary(){try{const list=gmCandidates();const done=gmState.rows.filter(gmExisting).length;$('gmSummary').textContent='全'+gmState.rows.length+'語 ／ 登録済み '+done+'語 ／ 今回 '+list.length+'語';$('gmProgress').textContent='今回の対象：'+list.map(r=>r.word).join(', ')}catch(e){$('gmSummary').textContent=e.message}}
 async function gmContext(){
  const epoch=++gmState.loadEpoch;gmState.deck=$('gmDeck').value;gmState.kind=Number($('gmKind').value);gmState.rows=[];gmState.headers=[];gmState.tabs=[];gmState.sample=null;gmState.reference=null;gmState.queue=[];gmRenderQueue();gmPreview($('gmSamplePreview'),null);gmPreview($('gmReference'),null);$('gmRef').value='';$('gmSampleFile').value='';$('gmFiles').value='';$('gmPrompt').value='';$('gmTab').replaceChildren(new Option('Google接続後に選択',''));
- const d=decks.find(x=>x.id===gmState.deck);const cfg=gmConfig();$('gmFolder').value=cfg.folder||(!imageDeckKey(d)&&gmState.kind===3?'https://drive.google.com/drive/folders/1gfqUxoO0DgPV4HLHC5NHQ7V-tLsP-odg':'');$('gmSheet').value=cfg.sheet||(gmSpreadsheetId(d?.url||'')?'https://docs.google.com/spreadsheets/d/'+gmSpreadsheetId(d.url)+'/edit':'');$('gmStart').value=cfg.start||1;$('gmCount').value=cfg.count||5;$('gmMissing').checked=cfg.missing!==false;$('gmTarget').textContent=(d?.name||'未選択')+' ／ 画像'+gmState.kind;gmUpdateFolder();$('gmWord').replaceChildren();gmMessage('リストを選択し「選択したリストを読み込む」を押してください。');gmSummary();
+ const d=decks.find(x=>x.id===gmState.deck);const cfg=gmConfig();$('gmFolder').value=cfg.folder||(/英検\s*1級/.test(d?.name||'')&&gmState.kind===3?'https://drive.google.com/drive/folders/1gfqUxoO0DgPV4HLHC5NHQ7V-tLsP-odg':'');$('gmSheet').value=cfg.sheet||(gmSpreadsheetId(d?.url||'')?'https://docs.google.com/spreadsheets/d/'+gmSpreadsheetId(d.url)+'/edit':'');$('gmStart').value=cfg.start||1;$('gmCount').value=cfg.count||5;$('gmMissing').checked=cfg.missing!==false;$('gmTarget').textContent=(d?.name||'未選択')+' ／ 画像'+gmState.kind;gmUpdateFolder();$('gmWord').replaceChildren();gmMessage('リストを選択し「選択したリストを読み込む」を押してください。');gmSummary();
  try{const blob=await gmReferenceGet(gmKey());if(epoch!==gmState.loadEpoch)return;gmState.reference=blob;gmPreview($('gmReference'),blob)}catch(e){gmMessage(e.message)}
 }
 function gmUpdateFolder(){const id=gmFolderId($('gmFolder').value);$('gmFolderOpen').hidden=!id;if(id)$('gmFolderOpen').href='https://drive.google.com/drive/folders/'+id}
