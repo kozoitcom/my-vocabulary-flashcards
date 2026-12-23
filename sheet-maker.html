@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Learning 教材シート作成 SM1</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Learning 教材シート作成 SM2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#1d3049;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:760px;margin:auto;padding:16px}header{display:flex;gap:10px;align-items:center;justify-content:space-between}h1{font-size:23px;margin:10px 0}h2{font-size:19px;margin:0 0 12px}.version{font-size:12px;color:#52657c}fieldset{border:1px solid #d7e3f0;border-radius:14px;background:#fff;padding:16px;margin:16px 0;min-width:0}legend{font-weight:750;padding:0 6px}label{display:block;font-size:15px;font-weight:650;margin:12px 0 6px}input,select,textarea{display:block;width:100%;min-width:0;padding:12px;font:16px system-ui;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1d3049}textarea{line-height:1.5;resize:vertical}button,.button{display:inline-block;border:1px solid #cbd8e8;border-radius:9px;background:#eef4ff;color:#1765d1;padding:12px;font:700 15px system-ui;text-decoration:none;cursor:pointer}button.primary{background:#1765d1;color:white;border-color:#1765d1}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>div{min-width:0}.note{font-size:13px;color:#52657c;line-height:1.6}.hidden{display:none!important}.preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview img{max-width:100%;max-height:200px;display:block;object-fit:contain}.preview figcaption{font-size:12px;overflow-wrap:anywhere}.preview figure{margin:0}#status{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}#folderLink{overflow-wrap:anywhere}#templateName,#imagesName{overflow-wrap:anywhere}.check{display:flex;align-items:center;gap:8px}.check input{width:20px;flex:0 0 20px}
 @media(max-width:360px){.grid{grid-template-columns:1fr}}
-</style></head><body><main class="wrap"><header><h1>教材シート作成 <span class="version">SM1</span></h1><a class="button" href="my-learning.html?v=97">学習に戻る</a></header>
-<p class="note">見本と設定から、GPTに渡すスプレッドシート作成依頼文を準備します。依頼文・添付ファイルをこのチャットに送って作成します。</p>
+</style></head><body><main class="wrap"><header><h1>教材シート作成 <span class="version">SM2</span></h1><a class="button" href="my-learning.html?v=99">学習に戻る</a></header>
+<p class="note">見本と設定から、GPTに渡すスプレッドシート作成依頼文を準備します。依頼文・添付ファイルをこのチャットに送って作成します。設定と選択ファイルはこの端末に自動保存します。ブラウザのデータ削除時は消えるため、元ファイルは保管してください。</p>
 <form id="requestForm">
 <fieldset><legend>① 見本のスプレッドシート</legend>
 <label for="templateFile">見本ファイルを選ぶ（Excel・CSV・ODS）</label><input id="templateFile" type="file" accept=".xlsx,.xls,.csv,.ods"><p id="templateName" class="note"></p>
@@ -24,7 +24,7 @@
 <label for="outputType">作成形式</label><select id="outputType"><option value="google">Googleスプレッドシート</option><option value="xlsx">Excel（.xlsx）</option></select>
 <label for="folderUrl">保存先Google DriveフォルダURL</label><input id="folderUrl" type="url" placeholder="https://drive.google.com/drive/folders/…" required>
 <div class="row" style="margin-top:10px"><button id="saveSettings" type="button">設定を保存</button><a id="folderLink" target="_blank" rel="noopener" hidden>保存先フォルダを開く</a></div>
-<p class="note">設定はこの端末・ブラウザに保存します。新しい教材は、指定したフォルダへ別ファイルとして作成するよう依頼します。</p>
+<p class="note">設定・選択したファイルは変更時にこの端末・ブラウザへ自動保存します。新しい教材は、指定したフォルダへ別ファイルとして作成するよう依頼します。</p>
 </fieldset>
 <fieldset><legend>④ 依頼文を作成・コピー</legend>
 <button class="primary" type="submit">シート作成の依頼文を準備</button>
@@ -64,6 +64,15 @@ function makeRequest(){
  return lines.join('\n')
 }
 $('requestForm').onsubmit=event=>{event.preventDefault();try{const text=makeRequest();persist();$('output').value=text;showStatus('依頼文を準備しました。コピーして、見本シート'+($('wordSource').value==='images'?'と単語画像':'')+'と一緒にGPTへ送ってください。');$('output').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){showStatus(e.message)}};
-$('saveSettings').onclick=()=>{try{if(!folderId($('folderUrl').value))throw Error('有効な保存先フォルダURLを入力してください。');persist();updateFolder();showStatus('入力設定をこの端末に保存しました。見本・画像ファイル自体は再度選択が必要です。')}catch(e){showStatus(e.message)}};
+$('saveSettings').onclick=()=>{try{if(!folderId($('folderUrl').value))throw Error('有効な保存先フォルダURLを入力してください。');persist();updateFolder();showStatus('入力設定をこの端末に保存しました。見本・画像ファイルも変更時に自動保存します。')}catch(e){showStatus(e.message)}};
 $('copyRequest').onclick=async()=>{try{if(!$('output').value)throw Error('先に依頼文を準備してください。');try{await navigator.clipboard.writeText($('output').value)}catch(e){$('output').focus();$('output').select();if(!document.execCommand('copy'))throw Error('自動コピーができません。選択された依頼文を手動でコピーしてください。')}showStatus('依頼文をコピーしました。見本シート・必要な画像を添付してGPTへ貼り付けてください。')}catch(e){showStatus(e.message)}};
+
+const fileDbName='my-learning-sheet-maker-files-v1';
+let restoringFiles=true,fileSaveQueue=Promise.resolve();
+function openFileDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(fileDbName,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function fileStore(mode,key,value){const db=await openFileDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('files',mode),s=tx.objectStore('files');let result;const r=mode==='readonly'?s.get(key):s.put(value,key);r.onsuccess=()=>result=r.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('ファイルの保存が中断されました'))})}finally{db.close()}}
+function saveFiles(){if(restoringFiles)return;const snapshot={template,photos:[...photos]};fileSaveQueue=fileSaveQueue.catch(()=>{}).then(()=>fileStore('readwrite','selection',snapshot)).then(()=>showStatus('設定・選択ファイルをこの端末に自動保存しました。')).catch(()=>showStatus('ファイルを保存できませんでした。容量・ブラウザ設定を確認してください。次回はファイルの再選択が必要です。'))}
+for(const id of fields)$(id).addEventListener('input',()=>{try{persist();showStatus('設定を自動保存しました。依頼文は準備ボタンで更新してください。')}catch(e){showStatus('設定を保存できませんでした。ブラウザの保存設定を確認してください。')}});
+for(const id of ['templateFile','wordImages']){const previous=$(id).onchange;$(id).onchange=()=>{previous();saveFiles()};$(id).disabled=true}
+(async()=>{try{const saved=await fileStore('readonly','selection');if(saved){for(const [id,files] of [['templateFile',saved.template?[saved.template]:[]],['wordImages',saved.photos||[]]]){const transfer=new DataTransfer();for(const f of files)transfer.items.add(f);$(id).files=transfer.files;$(id).onchange()}showStatus('保存済みの設定・選択ファイルを復元しました。')}}catch(e){showStatus('保存ファイルを復元できませんでした。見本・画像を選択してください。')}finally{restoringFiles=false;for(const id of ['templateFile','wordImages'])$(id).disabled=false}})();
 </script></body></html>
