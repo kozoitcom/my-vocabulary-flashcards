@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183252"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>My Learning｜Ver.GD78 Google Drive</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#1d3049;background:#f1f5fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:720px;margin:auto;padding:18px 14px 50px}h1{font-size:23px;margin:5px 0}p{line-height:1.55}.muted{color:#61738a;font-size:13px}.panel{background:white;border:1px solid #dde5f0;border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 4px 15px #152b4910}label{display:block;font-weight:650;font-size:14px;margin:12px 0 6px}input,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:white;font-size:16px}button{border:0;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:650;cursor:pointer;background:#e9eef6;color:#173858}button.primary{background:#1765d1;color:white}button.success{background:#13815b;color:white}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .small{flex:0 0 auto}.count{font-size:14px;color:#46617d}.flash{height:auto;overflow:visible;background:linear-gradient(150deg,#eaf1ff,#f8faff);border:1px solid #d7e3f5;border-radius:17px;min-height:235px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:23px 15px;margin:14px 0;cursor:pointer}.word{font-size:clamp(78px,19vw,155px);font-weight:900;line-height:1.08;letter-spacing:-.035em;overflow-wrap:anywhere;word-break:break-word;width:100%;text-align:center}.syn{color:#5c718e;margin-top:12px}.meaning{font-size:clamp(40px,10vw,80px);font-weight:900;line-height:1.22;overflow-wrap:anywhere;word-break:break-word;width:100%;text-align:center}.example{font-size:15px;line-height:1.5;margin-top:12px}.hint{color:#8293a9;font-size:12px;margin-top:15px}.progress{height:7px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:10px}.progress>div{height:100%;background:#2681d4;width:0%}.smallnote{font-size:12px;color:#60728b}.listrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e7edf5}.listrow span{overflow-wrap:anywhere}#status{min-height:20px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.hidden{display:none!important}
+
+/* Ver.G9: Fullscreen learning mode */
+.github-version{display:inline-block;margin:6px 0 10px;padding:6px 12px;border-radius:9px;background:#e8f1ff;border:1px solid #bfd4f3;color:#1255ab;font-weight:700;font-size:13px}
+.studyTop{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.studyTop #deckTitle{flex:1;min-width:0}
+#fullEntry{background:#1765d1;color:#fff;white-space:nowrap}
+#fullscreenBar,#fsPlayback{display:none}
+body.is-fullscreen{background:#fff}
+body.is-fullscreen .wrap{max-width:none;padding:0}
+body.is-fullscreen h1,body.is-fullscreen .intro,body.is-fullscreen .github-version,body.is-fullscreen #selectorPanel,body.is-fullscreen #dataPanel{display:none}
+body.is-fullscreen #studyPanel{height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;padding:12px 15px max(10px,env(safe-area-inset-bottom))}
+body.is-fullscreen #fullscreenBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+body.is-fullscreen #fullscreenBar .github-version{display:inline-block}
+body.is-fullscreen #studyPanel .studyTop,body.is-fullscreen #studyPanel .progress,body.is-fullscreen #studyPanel #stats,body.is-fullscreen #studyPanel #navButtons,body.is-fullscreen #studyPanel #speakingButtons,body.is-fullscreen #studyPanel #autoButtons,body.is-fullscreen #studyPanel #settingsPanel,body.is-fullscreen #studyPanel #learnRow,body.is-fullscreen #studyPanel #knownDetails,body.is-fullscreen #studyPanel #status{display:none!important}
+body.is-fullscreen #card{flex:1;min-height:0;overflow:auto;margin:12px 0;padding:14px}
+body.is-fullscreen #fsPlayback{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:0 0 auto;margin-top:6px}
+#fsPlayback button{min-height:58px;font-size:clamp(12px,3.5vw,17px);padding:14px 4px}
+#fsPlaybackLearn{background:#13815b;color:white}
+#fsPlaybackStart{background:#1765d1;color:#fff}
+#fsPlaybackStop{background:#e7ecf4;color:#173858}
+#fsPlaybackStop.is-stopped{background:#c62828;color:#fff}
+#shuffle.is-stopped{background:#c62828;color:#fff;border-color:#a51e1e;box-shadow:0 0 0 2px #f9c8c8 inset}
+#shuffle:not(.is-stopped){background:#e7ecf4;color:#173858}
+#fullExit{background:#e8eef7}
+
+#fsPlaybackStart.is-playing{background:#e58a20;color:white}
+#autoPlay.is-playing{background:#e58a20;color:white}
+.backup-actions{margin-top:12px}
+.panel>strong{font-size:19px;display:block;margin-bottom:6px}.panel .smallnote{font-size:14px;line-height:1.5;margin:7px 0 14px}.panel label{margin:13px 0 8px}.panel button{min-height:46px}.panel .row{margin-top:10px}h1{font-size:23px!important;line-height:1.3;margin:5px 0 14px!important}
+/* Align the GD78 word-mode shell with the SD61 study-mode design. */
+.wrap{max-width:680px;padding:18px 14px 50px}h1{font-size:23px!important;font-weight:700;margin:5px 0 18px!important}.panel{border:1px solid #dde5f0;border-radius:16px;padding:18px;margin:14px 0;box-shadow:none}.panel>strong{font-size:19px;font-weight:700}.panel .smallnote{font-size:14px;line-height:1.5}.panel label{font-size:16px;font-weight:700;margin:16px 0 10px}.panel select{font-size:16px;padding:14px;border-radius:10px}.panel .row{display:flex;gap:8px;flex-wrap:nowrap;align-items:stretch}.panel .row>button{flex:1 1 0;min-width:0;font-size:16px;font-weight:700;min-height:48px;padding:12px 9px;overflow-wrap:anywhere}.panel .row>button:disabled{opacity:.5}#driveMessage,#syncStatus{font-size:16px;line-height:1.55}#selectorPanel>strong{display:block;margin-bottom:15px}@media(max-width:420px){.panel .row>button{font-size:14px;padding:11px 7px}}
+
+/* Exact shared layout geometry for the SD61 / GD78 header and first two panels. */
+.wrap{max-width:680px!important;padding:18px!important;margin:0 auto!important}h1{font-size:23px!important;font-weight:700!important;margin:5px 0 12px!important;line-height:normal!important}.panel{border:1px solid #dde5f0!important;border-radius:16px!important;padding:18px!important;margin:14px 0!important;box-shadow:0 4px 15px #152b4910!important}.panel>strong{font-size:16px!important;font-weight:700!important;display:inline!important;margin:0!important}.panel .smallnote{font-size:13px!important;line-height:1.55!important;color:#61738a!important}#drivePanel .smallnote{margin:0!important}#drivePanel .row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;margin-top:10px!important;flex-wrap:wrap!important}#drivePanel .row>button{flex:1 1 0!important;min-width:100px!important;font-size:14px!important;min-height:46px!important;padding:12px!important}#driveMessage{font-size:16px!important;line-height:1.55!important;margin:16px 0 0!important;color:#1d3049!important}#selectorPanel>strong{font-size:16px!important;display:inline!important}#selectorPanel label{font-size:16px!important;margin:12px 0!important;font-weight:400!important}#selectorPanel select{font-size:16px!important;padding:12px!important}#selectorPanel .row{display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin-top:10px!important}#selectorPanel .row>button{font-size:14px!important;flex:1 1 100px!important;min-height:46px!important;padding:12px!important}#selectorPanel .row>button.primary{flex:1 1 100px!important}
+
+/* SD61 shared visual system: identical typography, margins and controls */
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif!important}body{font:16px system-ui!important;color:#1d3049!important;background:#f1f5fa!important}.wrap{max-width:720px!important;padding:18px 14px 50px!important;margin:0 auto!important}h1{font-size:23px!important;line-height:normal!important;margin:5px 0 12px!important;font-weight:700!important}.panel{padding:17px!important;margin:14px 0!important;border:1px solid #dde5f0!important;border-radius:16px!important;box-shadow:0 4px 15px #152b4910!important}.panel>strong{font-size:16px!important;font-weight:700!important}.panel .smallnote{font-size:13px!important;line-height:1.55!important;color:#61738a!important}#drivePanel .smallnote{margin:0!important}#drivePanel .row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin-top:0!important}#drivePanel .row>button{font-size:14px!important;font-weight:650!important;min-height:46px!important;padding:12px!important;flex:1 1 100px!important;min-width:100px!important;line-height:normal!important}#drivePanel #driveMessage{margin:16px 0 0!important;font-size:16px!important;color:#1d3049!important;line-height:1.55!important}#selectorPanel label{display:block!important;font-size:16px!important;font-weight:400!important;margin:12px 0!important}#selectorPanel select{font:16px system-ui!important;width:100%!important;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:9px!important}#selectorPanel .row{display:flex!important;gap:8px!important;flex-wrap:wrap!important;align-items:center!important;margin-top:10px!important}#selectorPanel .row>button{font-size:14px!important;font-weight:650!important;min-height:46px!important;padding:12px!important;flex:1 1 100px!important;min-width:100px!important;line-height:normal!important}
+
+/* Typography parity with SD61 (same 16px base and 23px page title). */
+html{font-size:16px!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}body{font-family:system-ui!important;font-size:16px!important;font-weight:400!important;line-height:normal!important}h1{font-family:system-ui!important;font-size:23px!important;font-weight:700!important;line-height:normal!important;letter-spacing:normal!important}#drivePanel>strong,#selectorPanel>strong{font-family:system-ui!important;font-size:16px!important;font-weight:700!important;line-height:normal!important}#drivePanel .smallnote,#selectorPanel .smallnote{font-size:13px!important;line-height:1.55!important}#driveMessage{font-size:16px!important;font-weight:400!important;line-height:1.55!important}#selectorPanel label{font-size:16px!important;font-weight:400!important}#selectorPanel select{font-size:16px!important;font-weight:400!important}#drivePanel button,#selectorPanel button{font-family:system-ui!important;font-size:14px!important;font-weight:650!important;line-height:normal!important}
+
+/* GD78 visual parity: copy SD61's effective page, section, and control metrics. */
+body{font:16px system-ui,sans-serif!important;background:#f1f5fa!important;color:#1d3049!important;max-width:none!important;margin:0!important;padding:0!important}
+.wrap{max-width:720px!important;margin:auto!important;padding:18px 14px 50px!important}
+h1{font:700 23px system-ui,sans-serif!important;margin:5px 0 12px!important;letter-spacing:normal!important}
+.panel{background:#fff!important;border:1px solid #dde5f0!important;border-radius:16px!important;box-shadow:0 4px 15px #152b4910!important;padding:17px!important;margin:14px 0!important}
+#drivePanel>strong,#selectorPanel>strong{font:700 16px system-ui,sans-serif!important;display:inline!important;margin:0!important}
+#drivePanel .smallnote{font:400 13px/1.55 system-ui,sans-serif!important;color:#61738a!important;margin:0!important}
+#drivePanel .row{display:block!important;margin:0!important;padding:0!important;line-height:normal!important}
+#drivePanel .row>button{display:inline-block!important;vertical-align:middle!important;flex:none!important;width:auto!important;min-width:0!important;min-height:0!important;font:650 14px system-ui,sans-serif!important;padding:12px!important;margin:0 4px 0 0!important;border:0!important;border-radius:9px!important;white-space:normal!important}
+#drivePanel #driveLogin{background:#1765d1!important;color:#fff!important}
+#drivePanel #driveSaveNow{background:#e9eef6!important;color:#173858!important;opacity:.5!important}
+#drivePanel #driveMessage{font:400 16px/normal system-ui,sans-serif!important;color:#1d3049!important;margin:16px 0!important}
+#selectorPanel>strong{display:block!important;margin-bottom:5px!important}
+#selectorPanel label{font:650 14px system-ui,sans-serif!important;display:block!important;margin:12px 0 6px!important}
+#selectorPanel #deck{display:block!important;appearance:auto!important;-webkit-appearance:menulist!important;width:100%!important;min-height:49px!important;border:1px solid #cbd5e1!important;border-radius:10px!important;padding:12px!important;background:#fff!important;color:#1d3049!important;font:400 16px/1.5 system-ui,sans-serif!important;box-shadow:none!important}
+#selectorPanel .row{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important;margin-top:12px!important}
+#selectorPanel .row>button{flex:1 1 100px!important;min-height:46px!important;font:650 14px system-ui,sans-serif!important;padding:12px!important;border-radius:9px!important}
+@media(max-width:440px){#drivePanel .row{display:flex!important;flex-wrap:nowrap!important;gap:8px!important}#drivePanel .row>button{margin:0!important;min-width:0!important}#drivePanel #driveLogin{flex:0 1 auto!important}#drivePanel #driveSaveNow{flex:0 0 auto!important}}
+
+/* GD78: three equal actions matching SD61 selector card */
+#selectorPanel .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+#selectorPanel .row>button{width:100%!important;min-width:0!important;min-height:70px!important;flex:none!important;overflow-wrap:anywhere!important;text-align:center!important;line-height:1.4!important;background:#e8eef6!important;color:#1d3049!important;border:0!important}
+#selectorPanel .row>#sync{background:#1765d1!important;color:white!important}
+#selectorPanel #deckEditor .row{display:flex!important}
+#selectorPanel #deckEditor .row>button{min-height:46px!important}
+
+/* GD78: fullscreen shows only the learning card; prevent top-clipped translations. */
+body.is-fullscreen #drivePanel,body.is-fullscreen #selectorPanel,body.is-fullscreen main.wrap>h1{display:none!important}
+body.is-fullscreen .wrap{max-width:none!important;padding:0!important;margin:0!important}
+body.is-fullscreen #studyPanel{height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:10px 14px max(10px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+body.is-fullscreen #card{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;justify-content:safe center!important;scroll-padding-top:12px;margin:10px 0!important;padding:18px 12px!important}
+body.is-fullscreen #card .meaning{flex-shrink:0}
+body.is-fullscreen #fsPlayback{flex-shrink:0}
+#settingsPanel h4{margin:22px 0 10px;font-size:17px}.vgrid{display:grid;grid-template-columns:minmax(50px,1.5fr) repeat(4,minmax(0,1fr));align-items:center;gap:3px;border-bottom:1px solid #e4eaf1;min-height:53px;text-align:center;font-size:13px}.vgrid>b:first-child{text-align:left;overflow-wrap:anywhere}.vcolTitle{display:block;color:#64748b;font-weight:400;font-size:10px;line-height:1.3}.vradio{display:flex!important;justify-content:center;margin:0!important}.vradio input{width:20px;height:20px;accent-color:#183252}.vsize{margin:12px 0}.vsize select{display:block;width:100%;padding:6px;margin:3px 0}.vsrow{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:8px 0;border:1px solid #e1e5eb;border-radius:9px}.vsrow select{width:40%}#vsave{margin:12px 0}.vUnifiedCard{border:1px solid #dce3ed;border-radius:12px;padding:12px;margin:12px 0;background:#fff}.vUnifiedCard>strong{display:block;margin-bottom:9px;overflow-wrap:anywhere}.vUnifiedGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vUnifiedGrid>div{min-width:0}.vUnifiedGrid small{display:block;color:#52657c;font-weight:700;margin-bottom:5px}.vUnifiedGrid select{max-width:100%;width:100%;box-sizing:border-box}.vPlacement{display:flex;flex-wrap:wrap;gap:6px}.vPlacement label{display:flex!important;gap:3px;align-items:center;font-size:12px}.vUnifiedGrid .vsize{margin:0}.vUnifiedGrid .vsrow{padding:0;margin:0;border:0;display:block}.vUnifiedGrid .vsrow b{display:none}#vmap>.vgrid,#vsize,#vspeech{display:none!important}.learnTestOverlay{position:fixed;inset:0;z-index:2147483647;background:rgba(12,20,35,.75);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}.learnTestPanel{width:min(100%,520px);max-height:90dvh;overflow:auto;background:white;color:#20334c;border-radius:20px;padding:22px;box-sizing:border-box;box-shadow:0 10px 40px #0005}.learnTestPanel h2{font-size:22px;margin:0 0 18px}.learnTestQuestion{font-size:clamp(26px,7vw,42px);font-weight:750;overflow-wrap:anywhere}.learnTestChoices{display:grid;gap:10px;margin:16px 0}.learnTestChoices button{white-space:normal;text-align:left;padding:14px;font-size:18px;line-height:1.5;background:#f2f6fc;color:#20334c;border:1px solid #cbd5e1;border-radius:12px}.learnTestChoices button:active{background:#dbeafe}.fullActions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;align-items:stretch}.fullActions button{white-space:nowrap;padding:9px 10px;font-size:13px}body.is-fullscreen .fullActions{display:none!important}
+/* GD78: large illustrations stay in document flow beside existing card text. */
+#aiImageBox{width:100%;min-width:0;flex:0 0 auto;overflow-x:auto}
+#back{width:100%;min-width:0}
+#aiImageBox .vocab-illustration{display:block;width:100%;max-width:100%;height:auto;max-height:min(65dvh,640px);object-fit:contain;margin:12px auto;border-radius:12px}
+#card>#front,#card>#syn,#card>#back,#card>.hint{flex-shrink:0}
+body.is-fullscreen #card{justify-content:flex-start!important}
+body.is-fullscreen #aiImageBox .vocab-illustration{max-height:65dvh}
+
+/* Display ranks apply to individual fields and the image on each side. */
+#front,#back{display:flex;flex-direction:column;align-items:center;width:100%;gap:0}
+#back>#meaning,#back>#example,#back>#exampleJa{display:contents}
+#front>div,#back .meaning>div,#back .example>div{flex-shrink:0}
+
+.gm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.gm-head h2{font-size:21px;margin:0}
+#imageManager fieldset{min-width:0;margin:16px 0;padding:12px;border:1px solid #d7e3f5;border-radius:12px}
+#imageManager legend{font-weight:700;padding:0 5px}#imageManager input,#imageManager select,#imageManager textarea{max-width:100%}
+.gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gm-grid>div{min-width:0}
+.gm-check{display:flex;align-items:center;gap:8px;font-size:14px!important}.gm-check input{width:21px;flex:0 0 21px}
+.gm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.gm-preview{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:10px auto}
+#gmPrompt{width:100%;padding:10px;font:14px/1.5 system-ui;border:1px solid #cbd5e1;border-radius:10px}
+.gm-item{padding:12px;margin:10px 0;border:1px solid #d7e3f5;border-radius:10px}.gm-item img{max-height:180px;max-width:100%;display:block;margin:auto}
+body.image-manager #drivePanel,body.image-manager #selectorPanel,body.image-manager #studyPanel,body.image-manager #dataPanel,body.image-manager .manager-entry{display:none!important}
+#gmStatus{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main class="wrap">
+<h1>My Learning Ver.GD78</h1>
+<section id="imageManager" class="panel hidden" aria-label="画像作成・管理">
+<div class="gm-head"><h2>画像作成・管理</h2><button id="gmClose" type="button">学習に戻る</button></div>
+<p class="smallnote">ChatGPTで画像を作成し、この画面で確認してGoogle Driveへ保存します。画像生成APIは使用しません。</p>
+<fieldset><legend>① 対象・枚数</legend>
+<label for="gmDeck">学習リスト</label><select id="gmDeck"></select>
+<label for="gmKind">画像の種類</label><select id="gmKind"><option value="1">画像1</option><option value="2">画像2</option><option value="3" selected>画像3（コロケーション付き）</option></select>
+<button id="gmLoad" type="button">選択したリストを読み込む</button>
+<div class="gm-grid"><div><label for="gmStart">開始位置</label><input id="gmStart" type="number" min="1" step="1" value="1"></div><div><label for="gmCount">作成枚数</label><input id="gmCount" type="number" min="1" max="1500" step="1" value="5"></div></div>
+<p id="gmNextStart" class="smallnote" role="status"></p><label class="gm-check"><input id="gmMissing" type="checkbox" checked>未作成のみ</label><p id="gmSummary" role="status"></p>
+</fieldset>
+<fieldset><legend>作成の進捗・続きから再開</legend><p id="gmBatchTotals" role="status"></p><div class="gm-actions"><button id="gmBatchRefresh" type="button">登録状況を再確認</button></div><p class="smallnote">画像の登録後に件数を更新します。GPT側で登録した画像は「登録状況を再確認」で反映し、次の未登録単語を開始位置にします。</p></fieldset><fieldset><legend>② 作成画像の保存先</legend><p id="gmTarget"></p>
+<label for="gmFolder">保存先フォルダのURL</label><input id="gmFolder" type="url" placeholder="https://drive.google.com/drive/folders/…">
+<div class="gm-actions"><button id="gmFolderSave" type="button" class="primary">保存先を登録</button><a id="gmFolderOpen" target="_blank" rel="noopener" hidden>フォルダを開く</a></div>
+<p class="smallnote">作成・確認した画像ファイルをこのフォルダへ保存します。保存先はリスト・画像の種類ごとに記憶します。</p>
+<details><summary>シート登録先・Google接続</summary>
+<label for="gmSheet">更新先スプレッドシートURL</label><input id="gmSheet" type="url" placeholder="編集用のスプレッドシートURL">
+<button id="gmConnect" type="button">画像保存用のGoogle接続・タブ確認</button>
+<label for="gmTab">更新先タブ</label><select id="gmTab"><option value="">Google接続後に選択</option></select>
+<p class="smallnote">指定フォルダへの画像保存とシートへのURL登録のために接続します。学習記録の同期用接続とは別です。既存URL・同名ファイルは上書きしません。</p>
+</details></fieldset>
+<fieldset><legend>③ 見本・サンプル</legend>
+<label for="gmRef">見本画像を選ぶ</label><input id="gmRef" type="file" accept="image/png,image/jpeg,image/webp">
+<label for="gmReferenceUrl">見本画像の共有リンク（GPTへの依頼文に含めます）</label><input id="gmReferenceUrl" type="url" placeholder="https://drive.google.com/file/d/…/view"><p class="smallnote">新しいGPTスレッドでは、このリンクから見本を確認するよう依頼します。リンクを開けない場合や端末内だけの見本は、画像ファイルも添付してください。リンクを入力しても共有権限は変更しません。</p><img id="gmReference" class="gm-preview hidden" alt="画風・配色・構成の見本">
+<label for="gmWord">サンプルの単語</label><select id="gmWord"></select><p class="smallnote">リストの1番目の単語を自動で選択します。必要に応じて変更できます。</p>
+<button id="gmSample" type="button" class="primary">サンプル1枚の作成指示を準備</button>
+<p class="smallnote">指示文と見本画像をChatGPTへ渡して作成してください。このボタンだけでは画像を生成しません。</p>
+<label for="gmSampleFile">作成したサンプルを登録・プレビュー</label><input id="gmSampleFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="gmSamplePreview" class="gm-preview hidden" alt="作成したサンプル">
+<div class="gm-actions"><button id="gmAdopt" type="button" class="success">この見本を採用</button><button id="gmRedo" type="button">作り直す指示を準備</button></div>
+</fieldset>
+<fieldset><legend>④ まとめて作成・登録</legend>
+<p id="gmRequestPreview" class="smallnote" role="status"></p><button id="gmPrepare" type="button" class="primary">依頼文を準備</button><p class="smallnote">現在の開始位置・作成枚数・未作成のみの設定で、新しい依頼文を準備します。設定を変えると古い依頼文は消えます。</p>
+<label for="gmPrompt">GPTに貼り付ける依頼文（保存先URLを含む）</label><textarea id="gmPrompt" rows="9" readonly></textarea>
+<div class="gm-actions"><button id="gmCopy" type="button">依頼文をコピー</button><button id="gmClearPrompt" type="button">依頼文を削除</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div>
+<p class="smallnote">見本画像の共有リンクを依頼文に含めます。GPTがリンクを開けない場合は、見本画像を添付してください。1単語につき1枚、ファイル名は「単語名＋画像番号.png」（例：abdicate1.png／abdicate2.png／abdicate3.png）にしてください。</p>
+<label for="gmFiles">作成画像を登録（複数選択可）</label><input id="gmFiles" type="file" multiple accept="image/png,image/jpeg,image/webp">
+<div id="gmQueue"></div>
+<label class="gm-check"><input id="gmPublic" type="checkbox">保存する画像を「リンクを知っている全員・閲覧者」にする（アプリでの表示に必要）</label>
+<button id="gmSaveImages" type="button" class="primary">確認した画像を指定フォルダに保存・反映</button>
+<p class="smallnote">フォルダ全体の共有設定は変更しません。保存前の画像は再読み込みすると登録し直しが必要です。</p>
+<p id="gmProgress" role="status"></p>
+</fieldset><p id="gmStatus" role="status" aria-live="polite"></p>
+</section>
+<section class="panel" id="drivePanel"><strong>☁ Googleドライブ同期</strong><div class="smallnote">学習履歴・設定をMy Learning専用データに保存します。</div><div class="row"><button id="driveLogin" type="button" class="primary">Googleアカウントで接続・復元</button><button id="driveSaveNow" type="button" disabled>今すぐ同期</button></div><p id="driveMessage" class="smallnote" aria-live="polite">未接続。学習記録はこの端末に保持されます。</p></section><section class="panel" id="selectorPanel"><strong>学習リストの切り替え</strong><label for="deck">学習するリスト</label><select id="deck"><option value="">リストを選択してください</option></select><div class="row" style="margin-top:12px"><button class="primary" id="sync">↻ 選択したシートを読み込む</button><button id="refreshDeck">↻ 最新データ取得</button><button id="editDecks">リストを管理</button></div><p id="syncStatus" class="muted"></p>
+<div id="deckEditor" class="hidden"><label for="deckName">リスト名（例：英検3級）</label><input id="deckName" placeholder="英検3級"><label for="deckUrl">Googleスプレッドシートの公開CSV URL</label><input id="deckUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"><div class="row" style="margin-top:10px"><button class="primary" id="saveDeck">＋ リストを登録</button><button id="removeDeck">選択中のリストを削除</button></div><p class="smallnote">登録はこの端末だけに保存され、他の端末には反映されません。Googleスプレッドシートの「ファイル → 共有 → ウェブに公開」で対象シートをCSV形式で公開したURLを貼り付けてください。公開するシートに個人情報を含めないでください。</p></div>
+</section>
+<section class="panel" id="studyPanel"><div id="fullscreenBar"><strong>単語モード | <span class="github-version" style="margin:0;vertical-align:middle">Ver.GD78</span></strong><span id="fullCardCounter">0 / 0</span><button id="fullExit" type="button">⤢ 戻す</button></div><div class="studyTop"><strong id="deckTitle">学習するリストを選択</strong><span id="counter" class="count">0 / 0</span><button id="fullEntry" type="button">⛶ 全画面</button></div><div class="progress"><div id="bar"></div></div><p id="stats" class="muted">マスター 0語 ／ 出題対象 0語 ／ 覚えた 0語</p>
+<div class="flash" id="card" tabindex="0" role="button"><div id="front" class="word">シートを登録してください</div><div id="aiImageBox" class="hidden"></div><div id="syn" class="syn"></div><div id="back" class="hidden"><div id="meaning" class="meaning"></div><div id="example" class="example"></div><div id="exampleJa" class="example muted"></div></div><div class="hint">タップしてカードを裏返す</div></div>
+<div class="row" id="learnRow" style="margin-top:12px"><button id="learn" class="success">✓ 覚えた（出題から外す）</button></div><div class="row" id="navButtons" style="margin-top:10px"><button id="prev">← 前へ</button><button class="primary" id="next">次へ →</button></div><div class="row" id="speakingButtons" style="margin-top:9px"><button id="speak">🔊 単語を発音</button><button id="speakExample">▶ 例文を発音</button></div>
+<div class="row" id="autoButtons" style="margin-top:9px"><button class="primary" id="autoPlay">▶ 連続自動再生</button><button id="shuffle">■ 停止</button></div>
+<details id="settingsPanel" class="panel" style="margin:14px 0;padding:14px"><summary>⚙️ 表示・音声の設定</summary>
+<p>設定はシートごとに保存します。</p><div class="row" style="align-items:center;gap:12px;margin:12px 0"><label for="kidsMode" style="font-weight:700">🧒 子供モード（覚えた時に5択テスト）</label><input id="kidsMode" type="checkbox" style="width:24px;height:24px;flex:none"></div><p style="font-size:13px;color:#64748b">ON：5択で正解した場合だけ登録 ／ OFF：従来どおりそのまま登録</p><div style="margin:12px 0"><label for="learnTestLanguage">確認テストの選択肢</label><select id="learnTestLanguage" style="width:100%"><option value="ja">日本語の意味（5択）</option><option value="en">英語の意味・類義語（5択）</option></select></div><details style="margin:12px 0"><summary>画像設定（Google Drive・ログイン不要）</summary><p>画像はGoogle Driveから直接表示します。登録済み画像の一覧はアプリ起動時に自動更新します。</p><div id="imageSelectionSettings"></div><button id="imageFolderRefresh" type="button">画像一覧を更新</button><p id="imageFolderStatus" role="status">画像一覧を確認中…</p></details><h4>カードの表示列（A〜N）</h4><div id="vmap"></div><h4>文字サイズ</h4><div id="vsize"></div><h4>読み上げる列（A〜N）</h4><div id="vspeech"></div><button id="vsave" type="button" class="primary">このシートの設定を保存</button><p id="vstatus"></p><div class="hidden">
+<div class="row"><div><label for="wordSize">表面：英単語 <output id="wordSizeValue">48px</output></label><input id="wordSize" type="range" min="24" max="120" step="2" value="48" style="padding:0;accent-color:#1765d1"></div>
+<div><label for="synSize">表面：同意語 <output id="synSizeValue">16px</output></label><input id="synSize" type="range" min="12" max="50" step="2" value="16" style="padding:0;accent-color:#1765d1"></div></div>
+<div class="row"><div><label for="meaningSize">裏面：日本語訳 <output id="meaningSizeValue">34px</output></label><input id="meaningSize" type="range" min="20" max="80" step="2" value="34" style="padding:0;accent-color:#1765d1"></div>
+<div><label for="exampleSize">裏面：英語例文 <output id="exampleSizeValue">15px</output></label><input id="exampleSize" type="range" min="12" max="48" step="2" value="16" style="padding:0;accent-color:#1765d1"></div></div>
+<div class="row"><div><label for="exampleJaSize">裏面：例文の日本語訳 <output id="exampleJaSizeValue">16px</output></label><input id="exampleJaSize" type="range" min="12" max="48" step="2" value="16" style="padding:0;accent-color:#1765d1"></div></div>
+</div><div class="row"><div><label for="speechRate">🔊 音声のスピード</label><select id="speechRate"><option value="0.7">遅い（0.7倍）</option><option value="0.9" selected>標準（0.9倍）</option><option value="1.2">早い（1.2倍）</option></select></div></div>
+<div class="row"><div><label for="repeats">単語の発音回数</label><select id="repeats"><option>1</option><option selected>3</option><option>5</option></select></div><div><label for="delay">次のカードまでの間隔</label><select id="delay"><option value="0">0秒</option><option value="1" selected>1秒</option><option value="2">2秒</option><option value="3">3秒</option></select></div></div>
+<div style="margin-top:18px;border-top:1px solid #dde5f0;padding-top:12px"><strong>覚えた単語のバックアップ・復元</strong><p class="smallnote">記録をファイルに保存したり、別端末で復元したりできます。</p><div class="row backup-actions"><button type="button" id="backupKnown">⬇ 覚えた単語をバックアップ</button><button type="button" id="restoreKnown">⬆ バックアップから復元</button></div>
+<input type="file" id="knownBackupFile" accept=".json,application/json" class="hidden">
+<p class="smallnote">バックアップは端末にJSONファイルで保存します。復元時は記録を統合します。</p></div>
+</details>
+<details id="knownDetails"><summary>📋 覚えた単語の一覧・個別に戻す</summary><div id="knownList"></div></details>
+<p id="status" class="muted"></p><div id="fsPlayback"><button id="fsPlaybackStart" type="button">▶ 連続再生</button><button id="fsPlaybackLearn" type="button">✓ 覚えた</button><button id="fsPlaybackStop" type="button">■ 停止</button></div>
+</section>
+<section class="panel" id="dataPanel"><strong>データの保存について</strong><p class="muted">単語そのものはスプレッドシートで管理します。登録したシートのURL、読み込んだ単語の一時キャッシュ、覚えた単語の記録は、このブラウザ内に保存します。別端末との学習履歴の同期はまだ対応していません。</p><p class="smallnote">以前のフラッシュカードを開いて単語をJSON形式で書き出す場合は、<a href="./legacy-flashcards.html">旧バージョン（バックアップ）</a>をご利用ください。</p></section>
+</main><script src="https://accounts.google.com/gsi/client" async defer></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const prefix='vocab_drive_d1_';
+function read(k,fallback){try{const v=JSON.parse(localStorage.getItem(prefix+k));return v===null?fallback:v}catch{return fallback}}
+function store(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v));if(typeof driveReady!=='undefined'&&driveReady&&['vocabMaps','decks','known','positions','positionTimes','knownTimes','selected','wordSize','synSize','meaningSize','exampleSize','exampleJaSize','speechRate','repeats','delay'].includes(k))driveSchedule()}catch{setStatus('このブラウザでは保存できません')}}
+let localDecks=read('decks',[]),decks=[...localDecks], selected=read('selected',''), known=read('known',{}), caches=read('cache',{});
+let words=[],order=[],pos=0,flipped=false,playing=false,token=0;
+let positions=read('positions',{});let positionTimes=read('positionTimes',{});let knownTimes=read('knownTimes',{});
+let explicitlyStopped=false;let initialPositionGuard=true;
+let vocabMaps=read('vocabMaps',{});let vocabHeaders=read('vocabHeaders',{});
+const letters='ABCDEFGHIJKLMN';
+const defaults=()=>({display:{A:'front',B:'back',C:'front',D:'back',E:'back'},size:{A:48,B:34,C:16,D:16,E:16},weight:{A:'bold',B:'bold'},speech:['A','C','B','D','E'],speechOrder:{A:1,C:2,B:3,D:4,E:5}});
+const vm=()=>vocabMaps[selected]||defaults();
+const raw=w=>Array.isArray(w.row)?w.row:[w.w,w.m,w.s,w.e,w.ej];
+function hasColumnTitle(c){return Boolean(String(vocabHeaders[selected]?.[letters.indexOf(c)]||'').trim())}
+function titledColumns(){return Array.from(letters).filter(hasColumnTitle)}
+const cell=(w,c)=>!hasColumnTitle(c)||(c===imageColumn()||c===image2Column()||c===image3Column())?'':String(raw(w)[letters.indexOf(c)]||'').trim();
+function imageHeaderLabel(value){const text=String(value||'').trim();if(/^(画像URL|image url|image_url|イラストURL|画像\s*[1１](?:\s*URL)?|表面画像(?:URL)?)$/i.test(text))return '画像1';if(/^(画像\s*[2２](?:\s*URL)?|image[\s_-]*2(?:[\s_-]*url)?|裏面画像(?:URL)?)$/i.test(text))return '画像2';return value}
+function imageDisplayName(number){return number===1?'画像1':number===2?'画像2':'画像3（コロケーション付き）'}
+
+function headerMovePlan(oldHeaders,newHeaders){
+ const normTitle=x=>String(imageHeaderLabel(x)||'').normalize('NFKC').trim().toLowerCase();
+ const old=oldHeaders.slice(0,14).map(normTitle),next=newHeaders.slice(0,14).map(normTitle);
+ const moved={},ambiguous=[];
+ for(let i=0;i<14;i++){if(!old[i])continue;const matches=next.map((v,j)=>v===old[i]?j:-1).filter(j=>j>=0);if(matches.length===1&&old.filter(v=>v===old[i]).length===1)moved[String.fromCharCode(65+i)]=String.fromCharCode(65+matches[0]);else ambiguous.push(String.fromCharCode(65+i)+'列：'+oldHeaders[i])}
+ return {moved,ambiguous,changed:Array.from({length:14},(_,i)=>(old[i]||'')!==(next[i]||'')).some(Boolean)};
+}
+function migrateColumnObject(obj,move){if(!obj||typeof obj!=='object')return obj;const result={};for(const [k,v] of Object.entries(obj))result[move[k]||k]=v;return result}
+function migrateColumnList(list,move){return Array.isArray(list)?[...new Set(list.map(c=>move[c]||c))]:list}
+function migrateCachedColumns(id,oldHeaders,newHeaders,move){
+ const cached=caches[id];if(!Array.isArray(cached))return;
+ const destinations=new Set(Object.values(move));
+ for(const word of cached){if(!Array.isArray(word.row))continue;const previous=word.row,next=Array(14).fill('');
+ for(let i=0;i<14;i++){const c=letters[i];if(!String(oldHeaders[i]||'').trim()&&!String(newHeaders[i]||'').trim()&&!destinations.has(c))next[i]=previous[i]??''}
+ for(const [from,to]of Object.entries(move))next[letters.indexOf(to)]=previous[letters.indexOf(from)]??'';
+ word.row=next;
+ }
+ store('cache',caches);if(selected===id)words=cached;
+}
+function reconcileVocabHeaders(id,newHeaders){
+ const old=vocabHeaders[id];if(!old){vocabHeaders[id]=newHeaders;store('vocabHeaders',vocabHeaders);return}
+ const plan=headerMovePlan(old,newHeaders);if(!plan.changed)return;
+ if(plan.ambiguous.length){vocabHeaders[id]=newHeaders;store('vocabHeaders',vocabHeaders);$('syncStatus').textContent='最新の列タイトルを反映しました。既存設定は維持しています。列名の変更・重複があるため表示先をご確認ください：'+plan.ambiguous.join('、');return}
+ migrateCachedColumns(id,old,newHeaders,plan.moved);
+ const map=vocabMaps[id];if(map){
+ const moved={...map,display:migrateColumnObject(map.display,plan.moved),size:migrateColumnObject(map.size,plan.moved),weight:migrateColumnObject(map.weight,plan.moved),speech:migrateColumnList(map.speech,plan.moved),speechOrder:migrateColumnObject(map.speechOrder,plan.moved),speechRepeat:migrateColumnObject(map.speechRepeat,plan.moved),displayOrder:migrateColumnObject(map.displayOrder,plan.moved),at:Date.now()};
+ vocabMaps[id]=moved;store('vocabMaps',vocabMaps);
+ }
+ vocabHeaders[id]=newHeaders;store('vocabHeaders',vocabHeaders);
+ $('syncStatus').textContent='列タイトルの変更を検出し、設定を引き継ぎました。';
+}
+function displayRank(c){return Number(vm().displayOrder?.[c]||letters.indexOf(c)+2)}
+function displayOrderSelect(id,value){const select=document.createElement('select');select.id=id;for(let n=1;n<=15;n++)select.add(new Option(n+'番目',String(n)));select.value=String(value);return select}
+function selectedImageNumber(side){const value=vm().imageSelection?.[side];return value===1||value===2||value===3?value:(side==='back'?2:1)}
+function imageSizePercent(number){const value=Number(vm().imageScale?.[number]);return Number.isFinite(value)&&value>=10&&value<=150?Math.round(value/5)*5:100}
+function imageSizeSelect(number){
+ const select=document.createElement('select');select.id='imageScale_'+number;
+ for(let value=10;value<=150;value+=5)select.add(new Option(value+'％'+(value===100?'（標準）':''),String(value)));
+ select.value=String(imageSizePercent(number));
+ select.onchange=()=>{vocabMaps[selected]={...vm(),imageScale:{...(vm().imageScale||{}),[number]:Number(select.value)},at:Date.now()};store('vocabMaps',vocabMaps);render();$('vstatus').textContent=imageDisplayName(number)+'のサイズを'+select.value+'％に変更・保存しました。'};
+ return select;
+}
+function fitIllustrationSize(){
+ const box=$('aiImageBox'),image=box.querySelector('img');
+ if(!image||!image.naturalWidth||!image.naturalHeight)return;
+ const scale=imageSizePercent(selectedImageNumber(flipped?'back':'front'))/100;
+ const cap=document.body.classList.contains('is-fullscreen')?innerHeight*.65:Math.min(innerHeight*.65,640);
+ const baseWidth=Math.min(box.clientWidth,image.naturalWidth/image.naturalHeight*cap);
+ image.style.width=(baseWidth*scale)+'px';image.style.maxWidth='none';image.style.maxHeight='none';
+}
+
+function appendImageSelectionSettings(card){
+ const heading=document.createElement('strong');heading.textContent='表示する画像';card.prepend(heading);
+ for(const side of ['front','back']){const label=document.createElement('label');label.textContent=side==='front'?'表面':'裏面';const row=document.createElement('div');row.className='row';for(const number of [1,2,3]){const button=document.createElement('button');button.type='button';button.textContent=imageDisplayName(number);button.dataset.imageNumber=String(number);button.setAttribute('aria-pressed',String(selectedImageNumber(side)===number));button.classList.toggle('primary',selectedImageNumber(side)===number);button.onclick=()=>{vocabMaps[selected]={...vm(),imageSelection:{front:selectedImageNumber('front'),back:selectedImageNumber('back'),[side]:number},at:Date.now()};store('vocabMaps',vocabMaps);for(const other of row.querySelectorAll('button')){const active=Number(other.dataset.imageNumber)===number;other.classList.toggle('primary',active);other.setAttribute('aria-pressed',String(active))}render();$('vstatus').textContent=(side==='front'?'表面':'裏面')+'を'+imageDisplayName(number)+'に切り替えて保存しました。'};row.append(button)}card.append(label,row)}
+ const sizeLabel=document.createElement('label');sizeLabel.textContent='画像3のサイズ（10〜150％）';card.append(sizeLabel,imageSizeSelect(3));const folder=document.createElement('a');folder.href='https://drive.google.com/drive/folders/1gfqUxoO0DgPV4HLHC5NHQ7V-tLsP-odg';folder.target='_blank';folder.rel='noopener';folder.textContent='画像3のGoogle Driveフォルダを開く';card.append(folder);const note=document.createElement('p');note.className='smallnote';note.textContent='画像ボタンは押すと反映・保存されます。選択した画像が未登録の場合は、その旨をカードに表示します。';card.append(note);
+}
+
+function appendImageOrderSettings(){const card=document.createElement('section');card.className='vUnifiedCard';const title=document.createElement('strong');title.textContent='画像の表示順番';card.append(title);appendImageSelectionSettings(card);for(const side of ['front','back']){const label=document.createElement('label');label.textContent=side==='front'?'表面の表示順番':'裏面の表示順番';card.append(label,displayOrderSelect('imageOrder_'+side,vm().imageOrder?.[side]||(side==='front'?15:1)))}const note=document.createElement('p');note.className='smallnote';note.textContent='小さい番号から表示します。同じ番号は列順です。読み上げ順番には影響しません。';card.append(note);const apply=document.createElement('button');apply.type='button';apply.className='primary';apply.textContent='選択した画像を反映・保存';apply.onclick=async()=>{vocabMaps[selected]={...vm(),imageOrder:{front:Number($('imageOrder_front').value),back:Number($('imageOrder_back').value)},at:Date.now()};store('vocabMaps',vocabMaps);illustrationCache.clear();render();await refreshImageFolder();$('imageApplyStatus').textContent='表面：'+imageDisplayName(selectedImageNumber('front'))+'／裏面：'+imageDisplayName(selectedImageNumber('back'))+' を反映・保存しました。'};const status=document.createElement('p');status.id='imageApplyStatus';status.setAttribute('role','status');card.append(apply,status);$('imageSelectionSettings').replaceChildren(card)}
+
+function isCollocationColumn(c){return /collocation|コロケーション|組み合わせ/i.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||''))}
+function collocationSegments(text,mode='both'){
+ const result=[];let buffer='',lang='';
+ const flush=()=>{const value=buffer.trim();if(value&&lang&&(mode!=='en'||lang==='en-US'))result.push({text:value,lang});buffer='';lang=''};
+ for(const ch of String(text||'')){if(/[()（）;；\n]/.test(ch)){flush();continue}const next=/[A-Za-z\u00c0-\u024f]/.test(ch)?'en-US':/[ぁ-んァ-ヶ一-龯々ー]/.test(ch)?'ja-JP':'';if(next&&lang&&next!==lang)flush();if(next)lang=next;if(lang)buffer+=ch}flush();return result;
+}
+async function speakColumn(text,c,my){if(!isCollocationColumn(c)){await speak(text,/[ぁ-んァ-ン一-龯]/.test(text)?'ja-JP':'en-US');return}for(const part of collocationSegments(text,vm().collocationLanguage==='en'?'en':'both')){if(!playing||my!==token)return;await speak(part.text,part.lang,true)}}
+
+function showVocabSettings(){
+ $('kidsMode').checked=read('kidsMode',false);$('learnTestLanguage').value=read('learnTestLanguage','ja');
+ for(const id of ['vmap','vsize','vspeech'])$(id).replaceChildren();
+ const head=document.createElement('div');head.className='vgrid';head.innerHTML='<b>列</b><b>表面</b><b>裏面</b><b>詳細</b><b>非表示</b>';$('vmap').append(head);
+ for(const c of titledColumns()){const row=document.createElement('div');row.className='vgrid';const label=document.createElement('b');label.textContent=c+'列';const sub=document.createElement('small');sub.className='vcolTitle';sub.textContent=String(imageHeaderLabel(vocabHeaders[selected]?.[letters.indexOf(c)])||'').trim()||'（タイトルなし）';label.append(sub);row.append(label);for(const [value,name] of [['front','表面'],['back','裏面'],['detail','詳細'],['hidden','非表示']]){const lab=document.createElement('label');lab.className='vradio';const radio=document.createElement('input');radio.type='radio';radio.name='v_'+c;radio.value=value;radio.checked=(vm().display[c]||'hidden')===value;radio.setAttribute('aria-label',c+'列 '+name);lab.append(radio);row.append(lab)}$('vmap').append(row);
+ const block=document.createElement('div');block.className='vsize';const title=document.createElement('label');title.textContent=c+'列：'+(imageHeaderLabel(vocabHeaders[selected]?.[letters.indexOf(c)])||'タイトルなし')+'　'+(vm().size[c]||18)+'px';const sz=document.createElement('select');sz.id='sz_'+c;for(let n=12;n<=100;n+=2)sz.add(new Option(n+'px',n));sz.value=vm().size[c]||18;sz.onchange=()=>title.textContent=c+'列：'+(imageHeaderLabel(vocabHeaders[selected]?.[letters.indexOf(c)])||'タイトルなし')+'　'+sz.value+'px';const weight=document.createElement('select');weight.id='wt_'+c;weight.add(new Option('標準（普通）','normal'));weight.add(new Option('太字','bold'));weight.value=vm().weight[c]||'normal';block.append(title,sz,weight);$('vsize').append(block);
+ const speech=document.createElement('div');speech.className='vsrow';const name=document.createElement('b');name.textContent=c+'列：'+(imageHeaderLabel(vocabHeaders[selected]?.[letters.indexOf(c)])||'タイトルなし');const select=document.createElement('select');select.id='sp_'+c;select.add(new Option('読む','on'));select.add(new Option('読まない','off'));select.value=vm().speech.includes(c)?'on':'off';speech.append(name,select);$('vspeech').append(speech);const seq=document.createElement('select');seq.id='order_'+c;for(let n=1;n<=14;n++)seq.add(new Option(n+'番目',String(n)));seq.value=String(vm().speechOrder?.[c]||letters.indexOf(c)+1);const card=document.createElement('section');card.className='vUnifiedCard';const heading=document.createElement('strong');heading.textContent=c+'列：'+(imageHeaderLabel(vocabHeaders[selected]?.[letters.indexOf(c)])||'タイトルなし');card.append(heading);const grid=document.createElement('div');grid.className='vUnifiedGrid';const group=(title,node)=>{const wrap=document.createElement('div');const lbl=document.createElement('small');lbl.textContent=title;wrap.append(lbl,node);grid.append(wrap)};const placement=document.createElement('div');placement.className='vPlacement';for(const lab of [...row.querySelectorAll('label')]){const input=lab.querySelector('input');lab.append(document.createTextNode(({front:'表面',back:'裏面',detail:'詳細',hidden:'非表示'})[input.value]));placement.append(lab)}group('表示先',placement);group('表示順番',displayOrderSelect('displayOrder_'+c,displayRank(c)));const imageNumber=c===imageColumn()?1:c===image2Column()?2:c===image3Column()?3:0;if(imageNumber){block.classList.add('hidden');card.append(block);group('画像サイズ（10〜150％）',imageSizeSelect(imageNumber));}else{group('文字サイズ・太さ',block);}group('読み上げ順番',seq);const repeat=document.createElement('select');repeat.id='repeat_'+c;for(let n=1;n<=10;n++)repeat.add(new Option(n+'回',String(n)));repeat.value=String(Math.max(1,Math.min(10,vm().speechRepeat?.[c]||1)));group('読む回数',repeat);group('読み上げ',speech);if(isCollocationColumn(c)){const language=document.createElement('select');language.id='collocationLanguage_'+c;language.add(new Option('英語＋日本語','both'));language.add(new Option('英語のみ','en'));language.value=vm().collocationLanguage==='en'?'en':'both';group('読み上げ言語',language)}card.append(grid);$('vmap').append(card)}
+ appendImageOrderSettings();
+}
+function drawVocab(w,side,node){node.replaceChildren();for(const c of letters){if((vm().display[c]||'hidden')!==side||!cell(w,c))continue;const el=document.createElement('div');el.textContent=isCollocationColumn(c)?cell(w,c).split(/[;；\r\n]+/).map(part=>part.trim()).filter(Boolean).join('\n'):cell(w,c);el.dataset.column=c;if(isCollocationColumn(c))el.style.textAlign='left';el.style.order=String(displayRank(c));el.style.cssText+='width:100%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;margin:7px 0;font-size:'+Math.max(12,Math.min(100,Number(vm().size[c]||18)))+'px;font-weight:'+(vm().weight[c]==='bold'?'700':'400');node.append(el)}}
+
+
+/* D1: Drive-only sync; G9 speech path remains unchanged. */
+const driveMsg=t=>{$('driveMessage').textContent=t};
+let driveAccess=null,driveAccount=null,driveFolder=null,driveFile=null,driveBusy=false,driveReady=false,driveChanged=false,driveTimer=null,driveLastHash='',driveAccountHint='',driveSnapshotCreated=false;
+const driveClientId='617038667107-c5nmardetvdttjjbdir92lg3puuqk1g4.apps.googleusercontent.com';
+async function driveRequest(path,options={}){
+ if(!driveAccess)throw Error('Googleドライブに再接続してください');
+ const response=await fetch('https://www.googleapis.com/'+path,{...options,headers:{Authorization:'Bearer '+driveAccess,...(options.headers||{})}});
+ if(!response.ok){if(response.status===401){driveAccess=null;driveReady=false}throw Error('Drive HTTP '+response.status+': '+(await response.text()).slice(0,120))}
+ return response.json();
+}
+async function driveSearch(q){
+ let page='',all=[];
+ do{const p=await driveRequest('drive/v3/files?fields=nextPageToken,files(id,name)&page_size=100&q='+encodeURIComponent(q)+(page?'&pageToken='+encodeURIComponent(page):''));all.push(...(p.files||[]));page=p.nextPageToken||''}while(page);
+ return all;
+}
+async function driveLocate(){
+ const folders=await driveSearch("name = 'My Vocabulary Flashcards' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+ driveFolder=folders[0]?.id||null;
+ if(!driveFolder)driveFolder=(await driveRequest('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'My Vocabulary Flashcards',mimeType:'application/vnd.google-apps.folder'})})).id;
+ const files=await driveSearch("name = 'vocabulary-data.json' and '"+driveFolder+"' in parents and trashed = false");
+ driveFile=files[0]?.id||null;
+}
+function drivePayload(){
+ const settings={};for(const key of ['wordSize','synSize','meaningSize','exampleSize','exampleJaSize','speechRate','repeats','delay'])settings[key]=read(key,null);
+ return {format:'my-vocabulary-flashcards',version:1,updatedAt:new Date().toISOString(),decks:decks.map(d=>({id:d.id,name:d.name,url:d.url})),known,knownTimes,positions:{...positions},positionTimes,selected,settings,vocabMaps,vocabHeaders};
+}
+function driveMerge(data){
+ if(!data||data.format!=='my-vocabulary-flashcards'||!Array.isArray(data.decks)||!data.known||!data.positions)throw Error('保存データの形式が不正です');
+ const merged=[...decks];
+ for(const d of data.decks){if(!d||typeof d.id!=='string'||typeof d.name!=='string'||typeof d.url!=='string')continue;if(!merged.some(x=>x.id===d.id||x.url===d.url))merged.push({id:d.id,name:d.name,url:d.url})}
+ const mergedKnown={...known};
+ for(const [id,items] of Object.entries(data.known)){if(!Array.isArray(items))continue;mergedKnown[id]=[...new Set([...(known[id]||[]),...items.filter(x=>typeof x==='string').map(norm)])]}
+ const remoteTimes=data.positionTimes&&typeof data.positionTimes==='object'?data.positionTimes:{};
+ const mergedPositions={...positions};
+ for(const [id,value] of Object.entries(data.positions)){
+  const localTime=Number(positionTimes[id]||0),remoteTime=Number(remoteTimes[id]||0);
+  if(typeof value==='string'&&(!mergedPositions[id]||remoteTime>localTime)){mergedPositions[id]=value;if(remoteTime)positionTimes[id]=remoteTime}
+ }
+ const remoteKnownTimes=data.knownTimes&&typeof data.knownTimes==='object'?data.knownTimes:{};
+ for(const [id,times] of Object.entries(remoteKnownTimes)){if(!times||typeof times!=='object'||Array.isArray(times))continue;knownTimes[id]={...(knownTimes[id]||{})};for(const [key,time] of Object.entries(times))if(Number(time)>Number(knownTimes[id][key]||0))knownTimes[id][key]=Number(time)}
+ decks=merged;localDecks=merged;known=mergedKnown;positions=mergedPositions;if(data.vocabMaps&&typeof data.vocabMaps==='object'){vocabMaps={...vocabMaps};for(const [id,remoteMap] of Object.entries(data.vocabMaps)){if(!remoteMap||typeof remoteMap!=='object')continue;const localMap=vocabMaps[id];if(!localMap||Number(remoteMap.at||0)>Number(localMap.at||0))vocabMaps[id]=remoteMap;}store('vocabMaps',vocabMaps)}if(data.vocabHeaders&&typeof data.vocabHeaders==='object'){vocabHeaders={...vocabHeaders,...data.vocabHeaders};store('vocabHeaders',vocabHeaders)}
+ if(!selected||!decks.some(d=>d.id===selected))selected=decks.some(d=>d.id===data.selected)?data.selected:(decks[0]?.id||'');
+ if(data.settings&&typeof data.settings==='object'){
+  for(const key of ['wordSize','synSize','meaningSize','exampleSize','exampleJaSize','speechRate','repeats','delay']){
+   const remote=data.settings[key];if(remote===undefined||remote===null)continue;
+   if(localStorage.getItem(prefix+key)===null)store(key,remote);
+  }
+  applySavedSettings();
+ }
+ store('decks',decks);store('known',known);store('knownTimes',knownTimes);store('positions',positions);store('positionTimes',positionTimes);store('selected',selected);
+ initialPositionGuard=true;activate(selected);if(selected)sync(true);
+}
+async function driveConnect(){
+ if(!window.google?.accounts?.oauth2)throw Error('Google認証の読み込み待ちです。再度お試しください');
+ const access=await new Promise((resolve,reject)=>{
+  const client=google.accounts.oauth2.initTokenClient({client_id:driveClientId,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>r?.access_token?resolve(r.access_token):reject(Error(r?.error||'認証できません')),error_callback:e=>reject(Error(e?.type||'認証画面を閉じました'))});
+  client.requestAccessToken({prompt:'select_account consent'});
+ });
+ driveAccess=access;driveReady=false;driveFile=null;driveFolder=null;driveSnapshotCreated=false;
+ const about=await driveRequest('drive/v3/about?fields=user(emailAddress,permissionId)');
+ const accountId=about.user?.permissionId||about.user?.emailAddress;
+ if(!accountId)throw Error('Googleアカウントを確認できません');
+ const previousAccount=localStorage.getItem(prefix+'driveAccount');
+ if(previousAccount&&previousAccount!==accountId){driveAccess=null;throw Error('前回とは別のGoogleアカウントです。学習記録の混在を防ぐため、このブラウザでは接続できません。別のブラウザプロファイルを利用してください')}
+ await driveLocate();
+ if(driveFile){
+  const existing=await driveRequest('drive/v3/files/'+driveFile+'?alt=media');
+  driveMerge(existing);
+  driveMsg('既存のGoogleドライブ記録を統合しました。学習を続けられます。');$('vstatus').textContent='Googleドライブの設定を復元しました。';
+ }else{driveMsg('ドライブに既存のバックアップはありません。新規保存できます。')}
+ localStorage.setItem(prefix+'driveAccount',accountId);
+ driveReady=true;$('driveSaveNow').disabled=false;
+ driveChanged=true;driveSchedule();driveLastPull=Date.now();
+}
+async function driveSave(){
+ if(initialPositionGuard||!driveReady||!driveAccess||driveBusy||playing){driveChanged=true;return}
+ driveBusy=true;
+ try{
+  const data=JSON.stringify(drivePayload());
+  if(driveFile){
+   if(!driveSnapshotCreated){
+    const snapshotName='vocabulary-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    await driveRequest('drive/v3/files/'+driveFile+'/copy?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:snapshotName,parents:[driveFolder]})});
+    driveSnapshotCreated=true;
+   }
+   await driveRequest('upload/drive/v3/files/'+driveFile+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});
+  }else{
+   const boundary='vocabD1boundary';
+   const metadata=JSON.stringify({name:'vocabulary-data.json',mimeType:'application/json',parents:[driveFolder]});
+   const body='--'+boundary+'\\r\\nContent-Type: application/json\\r\\n\\r\\n'+metadata+'\\r\\n--'+boundary+'\\r\\nContent-Type: application/json\\r\\n\\r\\n'+data+'\\r\\n--'+boundary+'--';
+   driveFile=(await driveRequest('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:body.replaceAll('\\r\\n','\r\n')})).id;
+  }
+  driveLastHash=JSON.stringify({decks,known,knownTimes,positions,positionTimes,selected,settings:['wordSize','synSize','meaningSize','exampleSize','exampleJaSize','speechRate','repeats','delay'].map(k=>read(k,null))});driveChanged=false;
+  driveMsg('Googleドライブ保存済み（更新前のバックアップも保護）：'+new Date().toLocaleTimeString());
+ }catch(e){driveChanged=true;driveMsg('保存失敗：'+e.message+'。端末内の記録は保持しています。')}
+ finally{driveBusy=false}
+}
+let drivePullBusy=false,driveLastPull=0;
+async function driveRefresh(force=false){
+ if(!driveReady||!driveAccess||driveBusy||drivePullBusy||playing||initialPositionGuard||document.visibilityState==='hidden')return;
+ if(!force&&Date.now()-driveLastPull<25000)return;
+ drivePullBusy=true;
+ try{
+  // Push unsaved local edits first; never overwrite them with an older remote position.
+  if(driveChanged){await driveSave();if(driveChanged)return}
+  const files=await driveSearch("name = 'vocabulary-data.json' and '"+driveFolder+"' in parents and trashed = false");
+  const file=files[0];if(!file)return;
+  driveFile=file.id;
+  const remote=await driveRequest('drive/v3/files/'+file.id+'?alt=media');
+  driveMerge(remote);
+  driveLastPull=Date.now();
+  driveMsg('Googleドライブから自動更新：'+new Date().toLocaleTimeString());
+ }catch(e){driveMsg('自動更新できません：'+e.message+'。必要ならGoogleドライブに再接続してください')}
+ finally{drivePullBusy=false}
+}
+setInterval(()=>{void driveRefresh()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void driveRefresh(true)});
+window.addEventListener('focus',()=>{void driveRefresh(true)});
+function driveSchedule(){if(initialPositionGuard||!driveReady||!driveAccess)return;clearTimeout(driveTimer);driveTimer=setTimeout(()=>{if(playing){driveChanged=true;return}driveSave()},6000)}
+$('driveLogin').onclick=async()=>{try{driveMsg('Googleドライブに接続しています…');await driveConnect()}catch(e){driveReady=false;$('driveSaveNow').disabled=true;driveMsg('接続・復元失敗：'+e.message+'。端末内データは変更しません。')}};
+$('driveSaveNow').onclick=()=>driveSave();
+setInterval(()=>{if(initialPositionGuard||!driveReady||!driveAccess||playing)return;const hash=JSON.stringify({decks,known,knownTimes,positions,positionTimes,selected});if(driveChanged||hash!==driveLastHash)driveSchedule()},20000);
+
+const norm=s=>String(s||'').trim().toLocaleLowerCase();
+function setStatus(s){$('status').textContent=s}
+function deckInfo(){return decks.find(d=>d.id===selected)}
+function wordKey(w){return norm(w)}
+function knownSet(){return new Set(known[selected]||[])}
+function rebuildSelect(){const sel=$('deck');sel.replaceChildren(new Option('リストを選択してください',''));for(const d of decks)sel.add(new Option(d.name,d.id));sel.value=selected}
+function updatePlayState(){if(window.parent!==window)window.parent.postMessage({type:'my-learning-playback',playing,paused:!playing&&explicitlyStopped},location.origin);const label=playing?'🔊 再生中':(explicitlyStopped||(!order.length&&words.length))?'▶ 再生再開':'▶ 連続再生';$('autoPlay').textContent=playing?'🔊 再生中':explicitlyStopped?'▶ 再生再開':'▶ 連続自動再生';$('fsPlaybackStart').textContent=label;$('fsPlaybackStop').textContent=explicitlyStopped&&!playing?'■ 停止中':'■ 停止';$('fsPlaybackStop').classList.toggle('is-stopped',explicitlyStopped&&!playing);$('shuffle').classList.toggle('is-stopped',explicitlyStopped&&!playing);$('shuffle').textContent=explicitlyStopped&&!playing?'■ 停止中':'■ 停止';$('autoPlay').classList.toggle('is-playing',playing);$('fsPlaybackStart').classList.toggle('is-playing',playing)}
+function stop(){if(!initialPositionGuard)savePosition();playing=false;token++;updatePlayState();if('speechSynthesis'in window)speechSynthesis.cancel();if(driveReady&&driveChanged)driveSchedule()}
+function savePosition(){if(initialPositionGuard)return;if(selected&&order.length){const key=wordKey(words[order[pos]].w);if(positions[selected]!==key){positions[selected]=key;positionTimes[selected]=Date.now();store('positions',positions);store('positionTimes',positionTimes)}}}
+function restorePosition(){const key=positions[selected];if(!key)return;const i=order.findIndex(n=>wordKey(words[n].w)===key);if(i>=0)pos=i}
+
+function activate(id){stop();selected=id;store('selected',selected);showVocabSettings();words=caches[id]||[];order=words.map((_,i)=>i).filter(i=>!knownSet().has(wordKey(words[i].w)));pos=0;restorePosition();flipped=false;rebuildSelect();render()}
+function renderKnown(){const el=$('knownList');el.replaceChildren();const set=knownSet();const list=words.filter(w=>set.has(wordKey(w.w))).sort((a,b)=>{const ta=Number(knownTimes[selected]?.[wordKey(a.w)]||0),tb=Number(knownTimes[selected]?.[wordKey(b.w)]||0);if(ta!==tb)return tb-ta;const ka=(known[selected]||[]).indexOf(wordKey(a.w)),kb=(known[selected]||[]).indexOf(wordKey(b.w));return kb-ka});if(!list.length){el.textContent='覚えた単語はありません';return}for(const w of list){const row=document.createElement('div');row.className='listrow';const name=document.createElement('span');name.textContent=w.w;const button=document.createElement('button');button.textContent='↩ 出題に戻す';button.onclick=()=>{stop();known[selected]=(known[selected]||[]).filter(x=>x!==wordKey(w.w));if(knownTimes[selected])delete knownTimes[selected][wordKey(w.w)];store('knownTimes',knownTimes);store('known',known);order.push(words.indexOf(w));render();setStatus('「'+w.w+'」を出題対象に戻しました')};row.append(name,button);el.append(row)}}
+$('vsave').onclick=()=>{const display={},size={},weight={},speech=[],speechOrder={},speechRepeat={},displayOrder={...(vm().displayOrder||{})};for(const c of letters){if(!hasColumnTitle(c)){const previous=vm();display[c]=previous.display[c]||'hidden';size[c]=previous.size[c]||18;weight[c]=previous.weight?.[c]||'normal';speechOrder[c]=previous.speechOrder?.[c]||letters.indexOf(c)+1;speechRepeat[c]=previous.speechRepeat?.[c]||1;if(previous.speech.includes(c))speech.push(c);continue}displayOrder[c]=Number($('displayOrder_'+c).value);display[c]=document.querySelector('input[name="v_'+c+'"]:checked')?.value||'hidden';size[c]=Number($('sz_'+c).value);weight[c]=$('wt_'+c).value;speechOrder[c]=Number($('order_'+c).value);speechRepeat[c]=Number($('repeat_'+c).value);if($('sp_'+c).value==='on')speech.push(c)}if(!Object.values(display).includes('front')){$('vstatus').textContent='表面を最低1列選択してください';return}const collocationControl=titledColumns().filter(isCollocationColumn).map(c=>$('collocationLanguage_'+c)).find(Boolean);vocabMaps[selected]={...vm(),collocationLanguage:collocationControl?.value||vm().collocationLanguage||'both',display,size,weight,speech,speechOrder,speechRepeat,displayOrder,imageOrder:{front:Number($('imageOrder_front').value),back:Number($('imageOrder_back').value)},at:Date.now()};store('vocabMaps',vocabMaps);render();showVocabSettings();$('vstatus').textContent=driveReady?'端末に保存しました。Googleドライブへ同期中…':'端末に保存しました。Googleドライブに保存するには、上部のGoogleドライブ接続が必要です。';if(driveReady){driveChanged=true;void driveSave().then(()=>{$('vstatus').textContent=driveChanged?'端末保存済み。Googleドライブへの保存を再試行してください。':'端末とGoogleドライブに保存しました。';});}};
+showVocabSettings();
+const fontControls=[
+ ['wordSize','front',48],['synSize','syn',16],['meaningSize','meaning',34],
+ ['exampleSize','example',16],['exampleJaSize','exampleJa',16]
+];
+function applyFontSizes(){
+ for(const [key,id,defaultSize] of fontControls){
+  const slider=$(key),value=Number(slider.value)||defaultSize;
+  $(id).style.fontSize=value+'px';
+  $(key+'Value').textContent=value+'px';
+ }
+}
+for(const [key,id,defaultSize] of fontControls){
+ const saved=Number(read(key,defaultSize));
+ const slider=$(key);
+ slider.value=Math.max(Number(slider.min),Math.min(Number(slider.max),saved));
+ slider.oninput=()=>{store(key,Number(slider.value));applyFontSizes()};
+}
+function applySavedSettings(){
+ for(const [key,,defaultSize] of fontControls){const slider=$(key),saved=Number(read(key,defaultSize));if(Number.isFinite(saved))slider.value=Math.max(Number(slider.min),Math.min(Number(slider.max),saved));}
+ for(const key of ['speechRate','repeats','delay']){const saved=String(read(key,$(key).value));if([...$(key).options].some(o=>o.value===saved))$(key).value=saved;}
+ applyFontSizes();
+}
+for(const key of ['speechRate','repeats','delay']){$(key).value=String(read(key,$(key).value));$(key).addEventListener('change',()=>store(key,$(key).value));}
+function fitCardText(){fitIllustrationSize()}
+window.addEventListener('resize',()=>requestAnimationFrame(fitIllustrationSize));
+document.addEventListener('fullscreenchange',()=>requestAnimationFrame(fitIllustrationSize));
+applyFontSizes();
+
+
+function imageColumn(){return letters.split('').find(c=>/^(画像\s*[1１](?:\s*URL)?|表面画像(?:URL)?|画像URL|image url|image_url|イラストURL)$/i.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||'').trim()))}
+
+const imageNameKey=x=>String(x||'').normalize('NFKC').trim().toLowerCase();
+let imageIndex=new Map(),imageBackIndex=new Map(),imageThirdIndex=new Map(),imageDeckIndexes=new Map(),imageRefreshEpoch=0;
+const illustrationCache=new Map();let illustrationEpoch=0;
+function imageDeckKey(d){return d&&(String(d.url||'').includes('1Yrp7lXHH0AamoxGqARX5ipujmYfmirXaPd8OuQKxXTY')||/準\s*[2２]級|pre[-_ ]?2/i.test(String(d.name||'')))?'eiken-pre2':''}
+function image2Column(){return letters.split('').find(c=>/^(裏面画像(?:URL)?|画像\s*[2２](?:\s*URL)?|image[\s_-]*2(?:[\s_-]*url)?)$/i.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||'').trim()))}
+function image3Column(){return letters.split('').find(c=>/^(画像\s*[3３](?:\s*URL)?|image[\s_-]*3(?:[\s_-]*url)?)$/i.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||'').trim()))}
+function sheetImage3Link(w){const c=image3Column();if(!c)return '';const value=String(raw(w)[letters.indexOf(c)]||'').trim();return imageSources(value).length?value:''}
+function sheetImage2Link(w){const c=image2Column();if(!c)return '';const value=String(raw(w)[letters.indexOf(c)]||'').trim();return imageSources(value).length?value:''}
+function imageLink(w,side='front'){const key=imageDeckKey(deckInfo());if(selectedImageNumber(side)===1){const c=imageColumn(),url=c?String(raw(w)[letters.indexOf(c)]||'').trim():'';if(imageSources(url).length)return url}if(selectedImageNumber(side)===3){const direct=sheetImage3Link(w);if(direct)return direct;const f=!key?imageThirdIndex.get(imageNameKey(w.w)):null;return f?'https://drive.google.com/file/d/'+f.id+'/view?v='+encodeURIComponent(f.modifiedTime||''):''}if(selectedImageNumber(side)===2){const second=sheetImage2Link(w);if(second)return second;const back=!key?imageBackIndex.get(imageNameKey(w.w)):null;return back?'https://drive.google.com/file/d/'+back.id+'/view?v='+encodeURIComponent(back.modifiedTime||''):''}const index=key?imageDeckIndexes.get(key):imageIndex;const f=index?.get(imageNameKey(w.w));return f?'https://drive.google.com/file/d/'+f.id+'/view?v='+encodeURIComponent(f.modifiedTime||''):''}
+async function refreshImageFolder(){
+ const epoch=++imageRefreshEpoch,status=$('imageFolderStatus');status.textContent='画像一覧を取得中…';
+ try{const response=await fetch('illustrations.json?t='+Date.now(),{cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!Array.isArray(data.files))throw Error('画像一覧の形式が不正です');const next=new Map(),duplicates=new Set();for(const f of data.files){if(!/^[\w-]+$/.test(f.id)||typeof f.name!=='string')continue;const key=imageNameKey(f.name.replace(/\.[^.]+$/,''));if(next.has(key)){duplicates.add(key);continue}next.set(key,f)}for(const key of duplicates)next.delete(key);if(epoch!==imageRefreshEpoch)return;imageIndex=next;imageBackIndex=new Map();for(const f of data.backFiles||[]){if(/^[\w-]+$/.test(f.id)&&typeof f.name==='string')imageBackIndex.set(imageNameKey(f.name.replace(/\.[^.]+$/,'')),f)}imageThirdIndex=new Map();for(const f of data.thirdFiles||[]){if(/^[\w-]+$/.test(f.id)&&typeof f.name==='string')imageThirdIndex.set(imageNameKey(f.name.replace(/\.[^.]+$/,'')),f)}imageDeckIndexes=new Map();for(const [deck,group] of Object.entries(data.decks||{})){const index=new Map(),dupes=new Set();for(const f of group.files||[]){if(!/^[\w-]+$/.test(f.id)||typeof f.name!=='string')continue;const key=imageNameKey(f.name.replace(/\.[^.]+$/,''));if(index.has(key))dupes.add(key);else index.set(key,f)}for(const key of dupes)index.delete(key);imageDeckIndexes.set(deck,index)}illustrationCache.clear();status.textContent=(next.size+[...imageDeckIndexes.values()].reduce((n,index)=>n+index.size,0))+'語の画像を自動取得しました（画像用Googleログイン不要）';updateAiImage(order.length?words[order[pos]]:null)}
+ catch(e){if(epoch===imageRefreshEpoch)status.textContent='画像一覧の取得に失敗しました：'+e.message+'。「画像一覧を更新」で再試行できます。'}
+}
+$('imageFolderRefresh').onclick=()=>refreshImageFolder();
+function imageSources(link){try{const u=new URL(link);if(u.protocol!=='https:'||u.hostname!=='drive.google.com')return [];const id=u.pathname.match(/\/file\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');if(!id||!/^[-\w]+$/.test(id))return [];const version=encodeURIComponent(u.searchParams.get('v')||'');return ['https://lh3.googleusercontent.com/d/'+id+'=w1200?v='+version,'https://drive.google.com/thumbnail?id='+id+'&sz=w1200&v='+version]}catch(e){return []}}
+function loadIllustration(link){
+ if(illustrationCache.has(link))return illustrationCache.get(link);
+ const task=(async()=>{for(const src of imageSources(link)){const im=await new Promise(resolve=>{const im=new Image();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);resolve(value)};const timer=setTimeout(()=>finish(null),12000);im.referrerPolicy='no-referrer';im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=src});if(im)return im}return null})();
+ illustrationCache.set(link,task);if(illustrationCache.size>12)illustrationCache.delete(illustrationCache.keys().next().value);task.then(im=>{if(!im&&illustrationCache.get(link)===task)illustrationCache.delete(link);if(!im)$('imageFolderStatus').textContent='画像を取得できませんでした。対象画像の「リンクを知っている全員・閲覧者」設定を確認してください。'});return task;
+}
+function updateAiImage(w){const epoch=++illustrationEpoch,box=$('aiImageBox');(flipped?$('back'):$('front')).append(box);box.style.order=String(vm().imageOrder?.[flipped?'back':'front']||(flipped?1:15));box.classList.add('hidden');box.querySelector('img')?.remove();box.querySelector('.imageFeedback')?.remove();if(!w)return;const showImageMessage=message=>{if(epoch!==illustrationEpoch)return;const note=document.createElement('p');note.className='smallnote imageFeedback';note.textContent=message;box.prepend(note);box.classList.remove('hidden')};const link=imageLink(w,flipped?'back':'front');if(!link&&selectedImageNumber(flipped?'back':'front')!==1)showImageMessage('この単語の'+imageDisplayName(selectedImageNumber(flipped?'back':'front'))+'は未登録です。');if(link)loadIllustration(link).then(im=>{if(epoch!==illustrationEpoch)return;if(!im){showImageMessage('画像を取得できませんでした。共有設定または画像一覧の更新を確認してください。');return}const shown=im.cloneNode();shown.alt='';shown.className='vocab-illustration';shown.onload=fitIllustrationSize;box.prepend(shown);box.classList.remove('hidden');fitIllustrationSize()});if(!flipped&&sheetImage2Link(w))loadIllustration(sheetImage2Link(w));const next=words[order[pos+1]];if(next&&imageLink(next))loadIllustration(imageLink(next))}
+function render(){
+ $('card').append($('aiImageBox'));
+ const d=deckInfo();$('deckTitle').textContent=d?d.name:'学習するリストを選択';
+ const set=knownSet();const learned=words.filter(w=>set.has(wordKey(w.w))).length;
+ $('stats').textContent='マスター '+words.length+'語 ／ 出題対象 '+order.length+'語 ／ 覚えた '+learned+'語';
+ $('counter').textContent=order.length?(pos+1)+' / '+order.length:'0 / 0';$('bar').style.width=order.length?((pos+1)/order.length*100)+'%':'0%';
+ const active=order.length>0;for(const id of ['prev','next','speak','speakExample','learn'])$(id).disabled=!active;$('autoPlay').disabled=!active&&!(words.length>0&&selected);$('shuffle').disabled=false;
+ $('prev').disabled=!active||pos===0;
+ $('back').classList.add('hidden');$('front').classList.remove('hidden');$('syn').classList.remove('hidden');
+ if(!active){$('front').textContent=d?(words.length?'すべて覚えました！ 再生再開で最初から学習できます。':'このリストには単語がありません'):'シートを登録してください';$('syn').textContent='';}
+ else{const w=words[order[pos]];drawVocab(w,'front',$('front'));$('syn').replaceChildren();drawVocab(w,'back',$('meaning'));drawVocab(w,'detail',$('example'));$('exampleJa').replaceChildren();if(flipped){$('front').classList.add('hidden');$('syn').classList.add('hidden');$('back').classList.remove('hidden')}}
+ updateAiImage(active?words[order[pos]]:null);
+ $('fullCardCounter').textContent=$('counter').textContent;savePosition();renderKnown();requestAnimationFrame(fitCardText);
+}
+function flip(){if(!order.length)return;flipped=!flipped;render()}
+$('card').onclick=flip;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+$('next').onclick=()=>{stop();pos=(pos+1)%order.length;flipped=false;render()};
+$('prev').onclick=()=>{stop();pos=Math.max(0,pos-1);flipped=false;render()};
+$('shuffle').onclick=()=>{initialPositionGuard=false;savePosition();stop();explicitlyStopped=true;updatePlayState();setStatus('音声再生を停止しました')};
+let resumePlaybackAfterLearn=false;
+function resumeLearnPlayback(){if(!resumePlaybackAfterLearn)return;resumePlaybackAfterLearn=false;if(!order.length){completedPlayback=true;explicitlyStopped=true;updatePlayState();setStatus('すべての単語を覚えました。ここで一時停止します。再生ボタンを押すと最初から再生できます。');return}if(!playing)setTimeout(()=>{if(order.length&&!playing)$('autoPlay').click()},0)}
+function finishLearnTest(w,passed){
+ if(passed){const set=knownSet();set.add(wordKey(w.w));known[selected]=[...set];knownTimes[selected]??={};knownTimes[selected][wordKey(w.w)]=Date.now();store('knownTimes',knownTimes);store('known',known);order.splice(pos,1);if(pos>=order.length)pos=0;}
+ else if(order.length>1){pos=(pos+1)%order.length;}
+ flipped=false;render();setStatus(passed?'正解！「'+w.w+'」を覚えたに登録しました':'不正解。「'+w.w+'」は出題対象に残しました');resumeLearnPlayback();
+}
+function closeLearnTest(overlay){
+ overlay.remove();$('card').style.display='';
+}
+function mountLearnTest(overlay){
+ document.querySelectorAll('.learnTestOverlay').forEach(el=>el.remove());
+ const card=$('card');
+ card.insertAdjacentElement('beforebegin',overlay);
+ card.style.display='none';
+ overlay.style.cssText='position:relative;inset:auto;z-index:1000;display:block;background:#fff;padding:12px;margin:12px 0;border:2px solid #1765d1;border-radius:20px;';
+ const panel=overlay.querySelector('.learnTestPanel');
+ panel.style.cssText='width:100%;max-height:none;overflow:visible;';
+ overlay.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(!overlay.isConnected)card.style.display='';}));
+ try{overlay.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}
+}
+function showLearnTestError(message){
+ const overlay=document.createElement('div');overlay.className='learnTestOverlay';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
+ const panel=document.createElement('div');panel.className='learnTestPanel';
+ const title=document.createElement('h2');title.textContent='確認テストを開始できません';
+ const detail=document.createElement('p');detail.textContent=message;
+ const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>{closeLearnTest(overlay);resumeLearnPlayback()};
+ panel.append(title,detail,close);overlay.append(panel);mountLearnTest(overlay);setStatus(message);
+}
+function showLearnTest(){
+ if(!order.length)return;
+ if(!$('kidsMode').checked){resumePlaybackAfterLearn=playing;stop();finishLearnTest(words[order[pos]],true);return;}
+ resumePlaybackAfterLearn=playing;stop();const w=words[order[pos]],lang=$('learnTestLanguage').value;
+ const japanese=/[\u3040-\u30ff\u3400-\u9fff]/;
+ const japaneseColumn=Array.from(letters).slice(1).filter(c=>words.some(x=>japanese.test(cell(x,c)))).sort((a,b)=>{const score=c=>words.filter(x=>japanese.test(cell(x,c))).length+(/日本語|和訳|意味|訳/.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||''))?words.length:0);return score(b)-score(a)})[0];
+ const englishColumn=Array.from(letters).slice(1).find(c=>/類義|同義|synonym/i.test(String(vocabHeaders[selected]?.[letters.indexOf(c)]||'')))||'B';
+ const testColumn=lang==='ja'?japaneseColumn:englishColumn;
+ if(!testColumn){showLearnTestError('このリストには日本語訳の列が見つかりません。日本語の5択テストには日本語訳データが必要です。設定から「英語の意味・類義語（5択）」に変更するか、シートに日本語訳を追加してください。');return;}
+ const answer=cell(w,testColumn);
+ const normalize=x=>String(x||'').normalize('NFKC').trim().toLowerCase();
+ const pool=[...new Set(words.filter(x=>wordKey(x.w)!==wordKey(w.w)).map(x=>cell(x,testColumn)).filter(x=>x&&normalize(x)!==normalize(answer)&&(lang!=='ja'||japanese.test(x))))];
+ if(!answer||pool.length<4){showLearnTestError('この単語では'+(lang==='ja'?'日本語':'英語')+'の5択問題を作れません。異なる意味が5件必要です。'+(lang==='ja'?'日本語訳がない場合は設定から英語テストを選択してください。':'')+'覚えたには登録しません。');return;}
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ const choices=[answer,...pool.slice(0,4)];
+ for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+ const overlay=document.createElement('div');overlay.className='learnTestOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+ const panel=document.createElement('div');panel.className='learnTestPanel';
+ const heading=document.createElement('h2');heading.textContent='覚えたか確認テスト（'+(lang==='ja'?'日本語':'英語')+'・5択）';panel.append(heading);
+ const question=document.createElement('div');question.className='learnTestQuestion';question.textContent=w.w;panel.append(question);
+ const instruction=document.createElement('p');instruction.textContent='正しい'+(lang==='ja'?'日本語':'英語')+'の意味を選んでください。';panel.append(instruction);
+ const buttons=document.createElement('div');buttons.className='learnTestChoices';panel.append(buttons);
+ const close=document.createElement('button');close.textContent='キャンセル（登録しない）';close.onclick=()=>{closeLearnTest(overlay);resumeLearnPlayback()};
+ choices.forEach((choice,i)=>{const btn=document.createElement('button');btn.textContent=(i+1)+'. '+choice;btn.onclick=()=>{const passed=normalize(choice)===normalize(answer);closeLearnTest(overlay);finishLearnTest(w,passed);};buttons.append(btn)});
+ panel.append(close);overlay.append(panel);mountLearnTest(overlay);
+}
+$('kidsMode').onchange=()=>{store('kidsMode',$('kidsMode').checked);setStatus($('kidsMode').checked?'子供モードON：5択テストに正解すると登録します':'子供モードOFF：テストなしで登録します');};
+$('learnTestLanguage').onchange=()=>store('learnTestLanguage',$('learnTestLanguage').value);
+$('learn').onclick=showLearnTest;
+function speak(t,lang='en-US',preferVoice=false){
+ if(!t||!('speechSynthesis'in window))return Promise.resolve();
+ return new Promise(resolve=>{
+  const synth=speechSynthesis;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=lang;if(preferVoice){const voices=synth.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(voice)u.voice=voice}u.rate=Number($('speechRate').value);
+  let settled=false;
+  let timer;
+  const finish=()=>{
+   if(settled)return;
+   settled=true;clearTimeout(timer);
+   u.onend=null;u.onerror=null;
+   resolve();
+  };
+  u.onend=finish;u.onerror=finish;
+  // Some Android browsers never fire onend after an interrupted utterance.
+  // Advance the playlist rather than waiting forever.
+  const maxWait=Math.min(60000,Math.max(8000,t.length*220/u.rate+5000));
+  timer=setTimeout(()=>{if(!settled){try{synth.cancel()}catch(e){}finish()}},maxWait);
+  try{
+   if(synth.paused)synth.resume();
+   synth.speak(u);
+  }catch(e){finish()}
+ });
+}
+$('speak').onclick=()=>{stop();if(order.length)speak(words[order[pos]].w)};
+$('speakExample').onclick=()=>{stop();if(order.length)speak(words[order[pos]].e)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let completedPlayback=false;
+$('autoPlay').onclick=async()=>{if(playing){stop();return}if(!order.length&&words.length&&selected){stop();known[selected]=[];knownTimes[selected]={};store('known',known);store('knownTimes',knownTimes);order=words.map((_,i)=>i);pos=0;flipped=false;completedPlayback=false;explicitlyStopped=false;render();setStatus('覚えた記録をリセットし、最初の単語から再生します。');}if(!order.length)return;stop();if(completedPlayback){pos=0;flipped=false;render();savePosition();completedPlayback=false;}explicitlyStopped=false;playing=true;updatePlayState();const my=token;while(playing&&my===token&&order.length){const w=words[order[pos]];flipped=false;render();for(const c of [...vm().speech].sort((a,b)=>(vm().speechOrder?.[a]||letters.indexOf(a)+1)-(vm().speechOrder?.[b]||letters.indexOf(b)+1))){if(!playing||my!==token)break;const t=cell(w,c);if(!t)continue;if(vm().display[c]!=='front'){flipped=true;render()}const repeat=Math.max(1,Math.min(10,Number(vm().speechRepeat?.[c]??(c==='A'?Number($('repeats').value):1))||1));for(let j=0;j<repeat&&playing&&my===token;j++){await speakColumn(t,c,my);if(j+1<repeat&&playing&&my===token)await wait(250)}}if(!playing||my!==token)break;await wait(Number($('delay').value)*1000);if(!playing||my!==token)break;if(pos>=order.length-1){completedPlayback=true;explicitlyStopped=true;pos=0;flipped=false;savePosition();render();setStatus('最後の単語まで再生して終了しました。次の再生は1番目の単語から始まります。');break;}else{pos++;}savePosition();}if(my===token)stop()};
+$('deck').onchange=()=>{activate($('deck').value);if(selected)sync(true)};
+$('editDecks').onclick=()=>$('deckEditor').classList.toggle('hidden');
+$('saveDeck').onclick=()=>{const name=$('deckName').value.trim(),url=$('deckUrl').value.trim();if(!name||!url){alert('リスト名と公開CSV URLを入力してください');return}if(!/^https:\/\/docs\.google\.com\/spreadsheets\//i.test(url)){alert('Googleスプレッドシートの公開CSV URLを入力してください');return}const id='deck_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);localDecks.push({id,name,url});decks.push({id,name,url});store('decks',localDecks);$('deckName').value='';$('deckUrl').value='';activate(id);$('deckEditor').classList.add('hidden');sync(false)};
+$('removeDeck').onclick=()=>{const d=deckInfo();if(!d)return;if(!confirm('「'+d.name+'」を登録リストから削除しますか？（Googleスプレッドシートは削除しません）'))return;stop();localDecks=localDecks.filter(x=>x.id!==selected);decks=decks.filter(x=>x.id!==selected);store('decks',localDecks);/* 学習記録とキャッシュは誤削除防止のため保持 */activate(decks[0]?.id||'')};
+$('sync').onclick=()=>sync(false);
+$('refreshDeck').onclick=()=>sync(false);
+function parseCSV(src){const out=[];let row=[],cell='',q=false;src=src.replace(/^\uFEFF/,'');for(let i=0;i<src.length;i++){const c=src[i];if(c==='"'){if(q&&src[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===','&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&src[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))out.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))out.push(row);return out}
+async function sync(silent){const d=deckInfo();if(!d){$('syncStatus').textContent='先にリストを登録・選択してください';return}const selectedAtStart=selected;$('syncStatus').textContent='シートを読み込み中…';try{const sourceUrl=new URL(d.url);sourceUrl.searchParams.set('_ml_refresh',String(Date.now()));const res=await fetch(sourceUrl.href,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const rows=parseCSV(await res.text());if(rows.length<2)throw Error('単語が見つかりません');const headers=rows[0].map(norm);const idx=(aliases,defaultIndex)=>{const i=headers.findIndex(x=>aliases.includes(x));return i<0?defaultIndex:i};const wi=idx(['英単語','word','english','単語','english word'],0),mi=idx(['日本語意味','meaning','意味'],1),si=idx(['英語同意語','synonyms','類義語','同意語'],2),ei=idx(['英語例文','example','英文','example sentence'],3),ji=idx(['例文の日本語訳','example japanese','日本語訳'],4);const seen=new Set();const fresh=[];for(const r of rows.slice(1)){const w=(r[wi]||'').trim();if(!w||seen.has(norm(w)))continue;seen.add(norm(w));fresh.push({w,m:(r[mi]||'').trim(),s:(r[si]||'').trim(),e:(r[ei]||'').trim(),ej:(r[ji]||'').trim(),row:r.slice(0,14)})}if(!fresh.length)throw Error('有効な単語がありません');reconcileVocabHeaders(d.id,rows[0].slice(0,14));if(selectedAtStart===selected&&!$('settingsPanel').contains(document.activeElement))showVocabSettings();caches[d.id]=fresh;store('cache',caches);if(selectedAtStart===selected){words=fresh;order=words.map((_,i)=>i).filter(i=>!knownSet().has(wordKey(words[i].w)));pos=0;restorePosition();flipped=false;stop();initialPositionGuard=false;render()}$('syncStatus').textContent=d.name+'：'+fresh.length+'語を読み込みました（シートにある単語だけを表示）。'}catch(e){$('syncStatus').textContent='読み込み失敗：'+e.message+'。公開CSVのURLを確認してください。';if(!silent)alert('シートの読み込みに失敗しました。公開CSV URLを確認してください。')}}
+
+function toggleFullscreen(on){
+ document.body.classList.toggle('is-fullscreen',on);requestAnimationFrame(fitIllustrationSize);
+ if(on){document.documentElement.requestFullscreen?.().catch(()=>{});}
+ else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}
+}
+$('fullEntry').onclick=()=>toggleFullscreen(true);
+window.getFullscreenPlaybackState=()=>({playing,paused:!playing&&explicitlyStopped});
+window.toggleFullscreenPlayback=()=>{if(playing){stop();explicitlyStopped=true;updatePlayState();setStatus('再生を一時停止しました');return true}if($('autoPlay').disabled)return false;$('autoPlay').click();toggleFullscreen(true);return true};
+window.startFullscreenPlayback=()=>{if($('autoPlay').disabled)return false;if(!playing)$('autoPlay').click();toggleFullscreen(true);return true};
+$('fullExit').onclick=()=>toggleFullscreen(false);
+$('fsPlaybackStart').onclick=()=>{if(!playing)$('autoPlay').click()};
+$('fsPlaybackStop').onclick=()=>{stop();explicitlyStopped=true;updatePlayState()};
+$('fsPlaybackLearn').onclick=()=>{if(!$('learn').disabled)$('learn').click()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('is-fullscreen'))document.body.classList.remove('is-fullscreen')});
+
+$('backupKnown').onclick=()=>{
+ const data={format:'vocabulary-known-backup',version:1,exportedAt:new Date().toISOString(),known};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vocabulary_learned_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setStatus('覚えた単語のバックアップファイルを保存しました');
+};
+$('restoreKnown').onclick=()=>$('knownBackupFile').click();
+$('knownBackupFile').onchange=async(e)=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=='vocabulary-known-backup'||!data.known||typeof data.known!=='object'||Array.isArray(data.known))throw Error('対応していないバックアップ形式です');
+  for(const [deck,items] of Object.entries(data.known)){
+   if(!Array.isArray(items)||!items.every(x=>typeof x==='string'))throw Error('バックアップ内容に問題があります');
+   known[deck]=[...new Set([...(known[deck]||[]),...items.map(norm)])];
+  }
+  store('known',known);activate(selected);setStatus('覚えた単語の記録を復元しました');
+ }catch(err){setStatus('復元失敗：'+err.message)}
+ e.target.value='';
+};
+rebuildSelect();activate(decks.some(d=>d.id===selected)?selected:(decks[0]?.id||''));if(selected)sync(true);
+void refreshImageFolder();
+
+/* GD78 image creation manager: no generation API, learning state stays independent. */
+const gmState={deck:'',kind:3,rows:[],headers:[],queue:[],sample:null,reference:null,token:null,expires:0,busy:false,loadEpoch:0,urls:[],tabs:[],history:read('imageManagerHistory',{})};
+let gmSettings=read('imageManagerSettings',{});
+let gmBatches=read('imageManagerBatches',{});
+const gmKey=()=>gmState.deck+':'+gmState.kind;
+const gmConfig=()=>gmSettings[gmKey()]||{};
+function gmDefaultFolder(deck,kind){
+ if(imageDeckKey(deck)==='eiken-pre2'&&kind===1)return 'https://drive.google.com/drive/folders/1-ZDti9zio8pHx2bE__EUcqZzTXXCBhHe';
+ if(/英検\s*1級/.test(deck?.name||'')&&kind===3)return 'https://drive.google.com/drive/folders/1gfqUxoO0DgPV4HLHC5NHQ7V-tLsP-odg';
+ return '';
+}
+
+const gmMessage=message=>$('gmStatus').textContent=message;
+function gmFolderId(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.hostname!=='drive.google.com')return '';return u.pathname.match(/\/folders\/([\w-]+)/)?.[1]||''}catch{return ''}}
+function gmSpreadsheetId(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.hostname!=='docs.google.com')return '';const id=u.pathname.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1];return id&&id!=='e'?id:''}catch{return ''}}
+function gmQuoteTab(value){return "'"+value.replace(/'/g,"''")+"'";}
+function gmImageHeader(value,kind){const t=String(value||'').normalize('NFKC').trim();return kind===1?/^(画像\s*1(?:\s*URL)?|画像URL|表面画像(?:URL)?|image[ _-]?(?:1[ _-]?)?url|イラストURL)$/i.test(t):kind===2?/^(画像\s*2(?:\s*URL)?|裏面画像(?:URL)?|image[ _-]*2(?:[ _-]*url)?)$/i.test(t):/^(画像\s*3(?:\s*URL)?|image[ _-]*3(?:[ _-]*url)?)$/i.test(t)}
+function gmIndex(headers,kind){const indices=headers.map((h,i)=>gmImageHeader(h,kind)?i:-1).filter(i=>i>=0);if(indices.length>1)throw Error('画像'+kind+'の列名が重複しています。シートをご確認ください。');return indices[0]??-1}
+function gmWordIndex(headers){const matches=headers.map((h,i)=>/^(英単語|word|english|単語|english word)$/i.test(String(h).trim())?i:-1).filter(i=>i>=0);if(matches.length!==1)throw Error('英単語の列を一意に確認できません。');return matches[0]}
+function gmRemember(){gmSettings[gmKey()]={...gmConfig(),folder:$('gmFolder').value.trim(),sheet:$('gmSheet').value.trim(),tabId:$('gmTab').value||gmConfig().tabId||'',start:$('gmStart').value,count:$('gmCount').value,missing:$('gmMissing').checked,referenceUrl:$('gmReferenceUrl').value.trim()};store('imageManagerSettings',gmSettings)}
+function gmPersistHistory(){store('imageManagerHistory',gmState.history)}
+function gmPreview(node,blob){if(node.dataset.objectUrl)URL.revokeObjectURL(node.dataset.objectUrl);if(!blob){node.removeAttribute('src');node.classList.add('hidden');delete node.dataset.objectUrl;return}const url=URL.createObjectURL(blob);node.dataset.objectUrl=url;node.src=url;node.classList.remove('hidden')}
+function gmDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('my-learning-image-manager-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('references');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('見本画像を端末に保存できません'))})}
+async function gmReferenceGet(key){const db=await gmDB();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('references');const req=tx.objectStore('references').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}finally{db.close()}}
+async function gmReferencePut(key,blob){const db=await gmDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction('references','readwrite');tx.objectStore('references').put(blob,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
+function gmBusy(on){gmState.busy=on;for(const el of $('imageManager').querySelectorAll('button,input,select'))el.disabled=on}
+function gmExisting(row){const col=gmIndex(gmState.headers,gmState.kind);if(col>=0&&String(row.values[col]||'').trim())return true;if(gmState.history[gmKey()]?.[wordKey(row.word)]?.registered)return true;const deck=decks.find(d=>d.id===gmState.deck),key=imageDeckKey(deck),name=imageNameKey(row.word);return gmState.kind===1?(key?imageDeckIndexes.get(key)?.has(name):imageIndex.has(name)):gmState.kind===2?!key&&imageBackIndex.has(name):!key&&imageThirdIndex.has(name)}
+function gmCandidates(){const start=Number($('gmStart').value),count=Number($('gmCount').value);if(!Number.isInteger(start)||start<1||!Number.isInteger(count)||count<1||count>1500)throw Error('開始位置は1以上、作成枚数は1〜1500の整数で指定してください。');return gmState.rows.slice(start-1).filter(row=>!$('gmMissing').checked||!gmExisting(row)).slice(0,count)}
+
+function gmBatchStore(){store('imageManagerBatches',gmBatches)}
+function gmBatchRows(batch){const byKey=new Map(gmState.rows.map(row=>[wordKey(row.word),row]));return batch.words.map(word=>byKey.get(wordKey(word))).filter(Boolean)}
+function gmBatchCounts(batch){const rows=gmBatchRows(batch);const done=rows.filter(gmExisting).length;return {total:batch.words.length,done,remaining:batch.words.length-done,missing:batch.words.length-rows.length}}
+function gmRememberBatch(rows,resume){
+ const list=gmBatches[gmKey()]||=[];
+ if(resume){resume.lastPreparedAt=Date.now();gmBatchStore();return resume}
+ const keys=rows.map(row=>wordKey(row.word)),folder=gmFolderId($('gmFolder').value);
+ const existing=list.find(batch=>batch.folder===folder&&JSON.stringify(batch.words.map(wordKey))===JSON.stringify(keys));
+ if(existing){existing.lastPreparedAt=Date.now();gmBatchStore();return existing}
+ const batch={id:crypto.randomUUID(),createdAt:Date.now(),lastPreparedAt:Date.now(),folder,sheet:$('gmSheet').value.trim(),words:rows.map(row=>row.word)};
+ list.push(batch);gmBatchStore();return batch
+}
+function gmRenderBatches(){
+ if(!gmState.rows.length){$('gmBatchTotals').textContent='リストを読み込むと登録状況を表示します。';return}
+ const done=gmState.rows.filter(gmExisting).length,remaining=gmState.rows.length-done;
+ $('gmBatchTotals').textContent='全'+gmState.rows.length+'語 ／ 登録済み '+done+'語 ／ 未登録 '+remaining+'語';
+}
+
+function gmInvalidatePrompt(message='設定が変わりました。「依頼文を準備」を押して更新してください。'){
+ $('gmPrompt').value='';if(message)gmMessage(message);
+}
+function gmDefaultReferenceUrl(deck,kind){
+ return kind===3&&(String(deck?.url||'').includes('1T6lLj61X4Kctw9GTb-uR2sfEUgbiht384M4L_Mgamb0')||(/英検\s*1級/.test(deck?.name||'')&&/Vol\.?\s*0?1(?:\D|$)/i.test(deck?.name||'')))?'https://drive.google.com/file/d/1kgPIqi0IwTX6zid1QRmM-z7E2J2nuz0V/view':'';
+}
+function gmReferenceLink(value){
+ if(!String(value||'').trim())return '';
+ let u;try{u=new URL(value)}catch{throw Error('見本画像にはGoogle Driveの画像共有リンクを入力してください。')}
+ const id=u.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');
+ if(u.protocol!=='https:'||u.hostname!=='drive.google.com'||!id||!/^[-\w]+$/.test(id))throw Error('見本画像にはGoogle Driveの画像ファイルの共有リンクを入力してください。');
+ return 'https://drive.google.com/file/d/'+id+'/view';
+}
+function gmRequestPlan(){return {batch:null,rows:gmCandidates(),missing:0}}
+function gmRequestPreview(){
+ const node=$('gmRequestPreview');if(!gmState.rows.length){node.textContent='リスト読み込み後、今回の対象を表示します。';return}
+ try{const plan=gmRequestPlan();node.textContent=plan.missing?'未完了の依頼に、現在のリストで見つからない単語があります。対象リストをご確認ください。':plan.batch?'今回：前回依頼の未登録 '+plan.rows.length+'語を再開します。':'今回：新しい '+plan.rows.length+'語の依頼文を準備します。';if(plan.rows.length&&!plan.missing)node.textContent+=' 対象：'+plan.rows[0].word+(plan.rows.length>1?' 〜 '+plan.rows[plan.rows.length-1].word:'')}catch(e){node.textContent=e.message}
+}
+async function gmPrepareUnified(){
+ if(gmState.busy)return;gmBusy(true);
+ try{await gmLoad();const plan=gmRequestPlan();if(plan.missing)throw Error('未完了の依頼の単語が現在のリストに見つかりません。対象リストを確認してください');gmPrepare(false,plan.batch)}
+ finally{gmBusy(false);gmRequestPreview()}
+}
+
+function gmAdvanceStart(){
+ const note=$('gmNextStart');if(!gmState.rows.length){note.textContent='リスト読み込み後、次の未登録単語を自動で選びます。';return}
+ const current=Math.min(gmState.rows.length-1,Math.max(0,(Number($('gmStart').value)||1)-1));
+ let next=gmState.rows.findIndex((row,index)=>index>=current&&!gmExisting(row));
+ if(next<0)next=gmState.rows.findIndex(row=>!gmExisting(row));
+ if(next<0){note.textContent='この画像の種類は全単語が登録済みです。次の未登録単語はありません。';return}
+ const value=String(next+1);if($('gmStart').value!==value){$('gmStart').value=value;$('gmPrompt').value='';gmRemember()}
+ note.textContent='次の開始位置：'+value+'番目「'+gmState.rows[next].word+'」（未登録）';
+}
+
+function gmSummary(){try{const list=gmCandidates();const done=gmState.rows.filter(gmExisting).length;$('gmSummary').textContent='全'+gmState.rows.length+'語 ／ 登録済み '+done+'語 ／ 今回 '+list.length+'語';$('gmProgress').textContent='今回の対象：'+list.map(r=>r.word).join(', ')}catch(e){$('gmSummary').textContent=e.message}gmRenderBatches();gmRequestPreview()}
+async function gmContext(){
+ const epoch=++gmState.loadEpoch;gmState.deck=$('gmDeck').value;gmState.kind=Number($('gmKind').value);gmState.rows=[];gmState.headers=[];gmState.tabs=[];gmState.sample=null;gmState.reference=null;gmState.queue=[];gmRenderQueue();gmPreview($('gmSamplePreview'),null);gmPreview($('gmReference'),null);$('gmRef').value='';$('gmSampleFile').value='';$('gmFiles').value='';$('gmPrompt').value='';$('gmTab').replaceChildren(new Option('Google接続後に選択',''));
+ const d=decks.find(x=>x.id===gmState.deck);const cfg=gmConfig();$('gmReferenceUrl').value=cfg.referenceUrl??gmDefaultReferenceUrl(d,gmState.kind);$('gmFolder').value=cfg.folder||gmDefaultFolder(d,gmState.kind);$('gmSheet').value=cfg.sheet||(gmSpreadsheetId(d?.url||'')?'https://docs.google.com/spreadsheets/d/'+gmSpreadsheetId(d.url)+'/edit':'');$('gmStart').value=cfg.start||1;$('gmCount').value=cfg.count||5;$('gmMissing').checked=cfg.missing!==false;$('gmTarget').textContent=(d?.name||'未選択')+' ／ 画像'+gmState.kind;gmUpdateFolder();$('gmWord').replaceChildren();gmMessage(d?'単語リストを読み込み中です…':'学習リストを選択してください。');gmSummary();if(d)void gmLoad().catch(e=>{if(epoch===gmState.loadEpoch)gmMessage('自動読み込みに失敗しました：'+e.message+'。「選択したリストを読み込む」で再試行してください。')});
+ try{const blob=await gmReferenceGet(gmKey());if(epoch!==gmState.loadEpoch)return;gmState.reference=blob;gmPreview($('gmReference'),blob)}catch(e){gmMessage(e.message)}
+}
+function gmUpdateFolder(){const id=gmFolderId($('gmFolder').value);$('gmFolderOpen').hidden=!id;if(id)$('gmFolderOpen').href='https://drive.google.com/drive/folders/'+id}
+async function gmLoad(){
+ gmInvalidatePrompt('');
+ const epoch=gmState.loadEpoch,d=decks.find(x=>x.id===gmState.deck);if(!d)throw Error('学習リストを選んでください');const url=new URL(d.url);url.searchParams.set('_ml_images',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('シート読み込み HTTP '+response.status);const csv=parseCSV(await response.text());if(epoch!==gmState.loadEpoch)return;if(csv.length<2)throw Error('単語が見つかりません');const headers=csv[0],wi=gmWordIndex(headers),rows=[],seen=new Set();for(const [i,values]of csv.slice(1).entries()){const word=String(values[wi]||'').trim();if(!word)continue;const key=wordKey(word);if(seen.has(key))throw Error('同じ英単語が重複しています：'+word);seen.add(key);rows.push({word,values,row:i+2})}reconcileVocabHeaders(d.id,headers.slice(0,14));if(selected===d.id){if(!$('settingsPanel').contains(document.activeElement))showVocabSettings();render()}gmState.headers=headers;gmState.rows=rows;$('gmWord').replaceChildren(...rows.map(r=>new Option(r.word,r.word)));$('gmWord').value=rows[0]?.word||'';gmAdvanceStart();gmSummary();gmMessage(rows.length+'語を読み込みました。学習位置・習得記録は変更していません。')
+}
+function gmImageFileStem(word,kind){return String(word)+String(kind)}
+function gmPromptRows(rows){return rows.map(row=>({word:row.word,fileName:gmImageFileStem(row.word,gmState.kind)+'.png',fields:Object.fromEntries(gmState.headers.map((h,i)=>[h,String(row.values[i]||'')]).filter(([h])=>h&&!/^画像|image|表面画像|裏面画像/i.test(h)))}))}
+function gmPrepare(sample=false,resumeBatch=null){
+ gmInvalidatePrompt('');const referenceUrl=gmReferenceLink($('gmReferenceUrl').value);
+ const rows=resumeBatch?gmBatchRows(resumeBatch).filter(row=>!gmExisting(row)):sample?gmState.rows.filter(r=>r.word===$('gmWord').value):gmCandidates();if(!rows.length)throw Error('対象の単語がありません。リストと開始位置をご確認ください。');
+ const folderId=gmFolderId($('gmFolder').value);if(!folderId)throw Error('保存先フォルダのURLを入力してから依頼文を準備してください。');
+ const deck=decks.find(d=>d.id===gmState.deck);
+ const requestInfo=['【画像作成・保存の依頼】','対象リスト：'+(deck?.name||''),'画像の種類：画像'+gmState.kind,'依頼の種類：'+(sample?'サンプル1枚':'指定範囲の画像作成'),'開始位置：'+(sample?'選択した単語':$('gmStart').value+'番目'),'今回の作成枚数：'+rows.length+'枚','未作成のみ：'+($('gmMissing').checked?'はい':'いいえ'),'保存先Google DriveフォルダURL：https://drive.google.com/drive/folders/'+folderId,'スプレッドシートURL：'+($('gmSheet').value.trim()||'未指定'),'ファイル名：'+('各英単語'+gmState.kind+'.png（例：abdicate'+gmState.kind+'.png）'),'見本画像URL：'+(referenceUrl||'未指定（見本画像ファイルを別途添付）'),'見本の確認：'+(referenceUrl?'このリンクの画像を、利用可能なGoogle Drive接続などで開き、画風・配色・構成・文字配置を確認してから作成してください。リンクを取得できない場合は、見本を確認できたとせず、画像添付を依頼して作成を保留してください。':'この依頼文と一緒に添付した見本画像を確認してください。添付がなければ画像添付を依頼し、見本を推測せず作成を保留してください。'),'保存について：利用可能なGoogle Drive接続がある場合は指定フォルダへ保存し、同名ファイルがある場合は上書き・重複保存せず報告してください。接続や権限がない場合は、保存できたと報告せず、画像作成済み・保存未実施を区別してください。','既存の英単語・並び順・意味・例文・学習記録・設定は変更しないでください。','シートのURL登録は対象単語名と画像'+gmState.kind+'列を照合し、既存URLを上書きしないでください。',''].join('\n');
+ const hasReference=!!gmState.reference||!!referenceUrl;let prompt=requestInfo+'以下の単語について、1語につき1枚の英単語学習画像（画像'+gmState.kind+'）を作成してください。\n'+(hasReference?'共有リンクまたは添付の見本画像の画風・配色・構成・文字配置を維持してください。':'見本画像を添付してから作成してください。')+'\n画像3は英単語、意味を表すコミック風イラスト、日本語の意味、適切な対比表現、語源、コロケーションと日本語訳を1枚にまとめます。画像1・画像2は添付する見本の項目・レイアウトに従ってください。与えられていない語源や意味は推測して断定せず、確認できない項目は省略してください。日本語・英語を正確で読みやすくし、アプリ操作ボタンは描かないでください。ファイル名は対象データのfileNameに従ってください。画像1は単語名＋1.png、画像2は単語名＋2.png、画像3は単語名＋3.pngとします。\n対象データ：\n'+JSON.stringify(gmPromptRows(rows),null,2);
+ if(!sample){const batch=gmRememberBatch(rows,resumeBatch);prompt='依頼ID：'+batch.id+'\n'+prompt;gmRenderBatches()}
+ $('gmPrompt').value=prompt;gmRemember();gmMessage(rows.length+'語分の指示文を準備しました。コピーして、見本画像と一緒にChatGPTへ渡してください。');$('gmPrompt').scrollIntoView({block:'center',behavior:'smooth'});return prompt
+}
+async function gmValidateImage(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('PNG・JPEG・WebP（1枚20MB以下）を選択してください');const im=await createImageBitmap(file);im.close();return file}
+function gmRenderQueue(){
+ for(const url of gmState.urls)URL.revokeObjectURL(url);gmState.urls=[];$('gmQueue').replaceChildren();
+ for(const item of gmState.queue){const box=document.createElement('div');box.className='gm-item';const img=document.createElement('img');const url=URL.createObjectURL(item.file);gmState.urls.push(url);img.src=url;img.alt=item.file.name;
+ const label=document.createElement('label');label.textContent='対象単語（画像と照合）';const select=document.createElement('select');select.add(new Option('単語を選択',''));for(const row of gmState.rows)select.add(new Option(row.word,row.word));select.value=item.word;select.onchange=()=>{item.word=select.value;item.confirmed=false;check.checked=false};
+ const checkLabel=document.createElement('label');checkLabel.className='gm-check';const check=document.createElement('input');check.type='checkbox';check.checked=item.confirmed;check.onchange=()=>item.confirmed=check.checked;checkLabel.append(check,document.createTextNode('画像と単語の対応を確認しました'));
+ select.disabled=gmState.busy;check.disabled=gmState.busy;const status=document.createElement('p');status.textContent=item.status||item.file.name;box.append(img,label,select,checkLabel,status);$('gmQueue').append(box)}
+}
+async function gmToken(){
+ if(gmState.token&&gmState.expires>Date.now()+30000)return gmState.token;if(!window.google?.accounts?.oauth2)throw Error('Google認証の読み込み完了後にお試しください');
+ const result=await new Promise((resolve,reject)=>{const client=google.accounts.oauth2.initTokenClient({client_id:driveClientId,scope:'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/spreadsheets',callback:r=>r.access_token?resolve(r):reject(Error(r.error||'認証できません')),error_callback:()=>reject(Error('Google接続を完了できませんでした'))});client.requestAccessToken({prompt:'select_account'})});
+ gmState.token=result.access_token;gmState.expires=Date.now()+Number(result.expires_in||3600)*1000;return gmState.token
+}
+async function gmAPI(url,options={}){
+ const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+gmState.token,...options.headers}});const result=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401){gmState.token=null;gmState.expires=0}throw Error(result.error?.message||'Google API HTTP '+response.status)}return result
+}
+async function gmTabs(){
+ const id=gmSpreadsheetId($('gmSheet').value);if(!id)throw Error('更新先に編集用スプレッドシートURLを入力してください');await gmToken();const data=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+id+'?fields=spreadsheetId,sheets.properties');gmState.tabs=data.sheets.map(s=>s.properties);$('gmTab').replaceChildren(new Option('更新先タブを選択',''),...gmState.tabs.map(t=>new Option(t.title,String(t.sheetId))));
+ let gid='';try{const url=new URL($('gmSheet').value);gid=url.searchParams.get('gid')||new URLSearchParams(url.hash.slice(1)).get('gid')||''}catch{}
+ const target=String(gmConfig().tabId||gid);if(gmState.tabs.some(t=>String(t.sheetId)===target))$('gmTab').value=target;else if(gmState.tabs.length===1)$('gmTab').value=String(gmState.tabs[0].sheetId);gmRemember();gmMessage('Google接続済み。更新先タブを確認してください。')
+}
+function gmColumn(index){let text='';for(let n=index+1;n;n=Math.floor((n-1)/26))text=String.fromCharCode(65+(n-1)%26)+text;return text}
+async function gmSave(){
+ if(!gmState.rows.length)throw Error('先に対象リストを読み込んでください');const items=gmState.queue.filter(x=>x.confirmed&&x.word&&!x.done);if(!items.length)throw Error('対象単語を選択し、対応確認にチェックしてください');
+ if(new Set(items.map(x=>wordKey(x.word))).size!==items.length)throw Error('同じ単語の画像が複数あります。1語につき1枚にしてください');
+ if(!$('gmPublic').checked)throw Error('アプリ表示に必要な、保存画像のリンク閲覧設定をご確認ください');
+ const folder=gmFolderId($('gmFolder').value),sheet=gmSpreadsheetId($('gmSheet').value);if(!folder||!sheet)throw Error('保存先フォルダと編集用スプレッドシートURLを登録してください');
+ const tab=gmState.tabs.find(t=>String(t.sheetId)===$('gmTab').value);if(!tab)throw Error('「画像保存用のGoogle接続・タブ確認」で更新先を選択してください');
+ if(!gmState.token||gmState.expires<Date.now()+30000)throw Error('Google接続の有効期限を確認してください。先に「Google接続・タブ確認」を押してください');
+ gmRemember();gmBusy(true);try{
+ const info=await gmAPI('https://www.googleapis.com/drive/v3/files/'+folder+'?fields=id,mimeType,capabilities');if(info.mimeType!=='application/vnd.google-apps.folder'||info.capabilities?.canAddChildren===false)throw Error('この保存先フォルダに画像を保存できません');
+ const range=gmQuoteTab(tab.title)+'!A1:N'+Math.min(tab.gridProperties?.rowCount||1000,20000);
+ const snapshot=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+sheet+'/values/'+encodeURIComponent(range));const live=snapshot.values||[];if(!live.length)throw Error('シートが空です');const wi=gmWordIndex(live[0]);let col=gmIndex(live[0],gmState.kind);if(col<0)throw Error('シートに「画像'+gmState.kind+'」列を追加してから保存してください');
+ const liveWords=live.slice(1).map(row=>wordKey(row[wi])).filter(Boolean);if(JSON.stringify(liveWords)!==JSON.stringify(gmState.rows.map(row=>wordKey(row.word))))throw Error('読み込んだリストと更新先シートの単語・順序が一致しません。正しい更新先を選択してください');const rowsByWord=new Map();for(let i=1;i<live.length;i++){const key=wordKey(live[i][wi]);if(!key)continue;if(rowsByWord.has(key))throw Error('更新先に同じ単語が重複しています：'+key);rowsByWord.set(key,{number:i+1,url:String(live[i][col]||'').trim()})}
+ gmState.history[gmKey()]??={};const history=gmState.history[gmKey()];
+ for(const [index,item]of items.entries()){
+ const key=wordKey(item.word),target=rowsByWord.get(key);if(!target){item.status='更新先に単語がありません。保存しませんでした。';continue}if(target.url){item.status='登録済みURLを維持しました（新規保存なし）';continue}
+ const extension=item.file.type==='image/jpeg'?'jpg':item.file.type==='image/webp'?'webp':'png',filename=gmImageFileStem(item.word,gmState.kind)+'.'+extension;
+ const escape=x=>x.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+ const stems=[...new Set([item.word,gmImageFileStem(item.word,gmState.kind)])];const names=stems.flatMap(stem=>['png','jpg','jpeg','webp'].map(ext=>"name = '"+escape(stem+'.'+ext)+"'")).join(' or ');const q="'"+folder+"' in parents and ("+names+") and trashed = false";
+ const files=await gmAPI('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name)&pageSize=100');
+ let record=history[key];if(record&&(record.folder!==folder||record.sheet!==sheet||record.tabId!==tab.sheetId))record=null;
+ const existing=(files.files||[]).find(f=>f.id===record?.id);
+ if((files.files||[]).length&&(!record||!existing)){item.status='同名ファイルがあるため保存を保留しました。既存画像は変更していません。';continue}
+ let id=record?.id;if(!id){
+ const boundary='ml_image_'+crypto.randomUUID();const metadata={name:filename,parents:[folder]};const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: '+item.file.type+'\r\n\r\n',item.file,'\r\n--'+boundary+'--\r\n'],{type:'multipart/related; boundary='+boundary});
+ const uploaded=await gmAPI('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{'Content-Type':body.type},body});id=uploaded.id;if(!id)throw Error('保存されたファイルIDを確認できません');history[key]={id,folder,sheet,tabId:tab.sheetId,registered:false,word:item.word};gmPersistHistory();
+ }
+ item.status='Drive保存済み。URLを登録中…';gmRenderQueue();
+ const permissions=await gmAPI('https://www.googleapis.com/drive/v3/files/'+id+'/permissions?fields=permissions(type,role)');if(!(permissions.permissions||[]).some(p=>p.type==='anyone'&&p.role==='reader'))await gmAPI('https://www.googleapis.com/drive/v3/files/'+id+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:false})});
+ // Recheck word identity and URL immediately before writing the single image cell.
+ const rowRange=gmQuoteTab(tab.title)+'!A'+target.number+':N'+target.number;
+ const current=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+sheet+'/values/'+encodeURIComponent(rowRange));const row=current.values?.[0]||[];
+ if(wordKey(row[wi])!==key||String(row[col]||'').trim())throw Error('シートの行またはURLが更新されました。Drive画像は保存済みです。再確認してください');
+ const header=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+sheet+'/values/'+encodeURIComponent(gmQuoteTab(tab.title)+'!A1:N1'));if(gmWordIndex(header.values?.[0]||[])!==wi||gmIndex(header.values?.[0]||[],gmState.kind)!==col)throw Error('列構成が変更されました。URL登録を中止しました');
+ const url='https://drive.google.com/file/d/'+id+'/view',cellRange=gmQuoteTab(tab.title)+'!'+gmColumn(col)+target.number;
+ await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+sheet+'/values/'+encodeURIComponent(cellRange)+'?valueInputOption=RAW',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({range:cellRange,majorDimension:'ROWS',values:[[url]]})});
+ const verified=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+sheet+'/values/'+encodeURIComponent(cellRange));if(verified.values?.[0]?.[0]!==url)throw Error('URL登録の確認ができません。再保存前にシートを確認してください');
+ history[key]={...history[key],registered:true,url};gmPersistHistory();item.done=true;item.status='保存・URL登録を確認しました';const source=gmState.rows.find(r=>wordKey(r.word)===key);const sourceCol=gmIndex(gmState.headers,gmState.kind);if(source&&sourceCol>=0)source.values[sourceCol]=url;
+ // Use only verified URLs for immediate display in the matching local deck.
+ const cached=caches[gmState.deck]?.find(w=>wordKey(w.w)===key),cachedCol=gmIndex(vocabHeaders[gmState.deck]||[],gmState.kind);if(cached&&cachedCol>=0&&cachedCol<14){cached.row??=raw(cached).slice();cached.row[cachedCol]=url;store('cache',caches)}
+ $('gmProgress').textContent=(index+1)+' / '+items.length+'件を確認';gmRenderQueue()
+ }
+ gmSummary();gmMessage('保存処理が終了しました。各画像の結果をご確認ください。学習記録・既存URLは変更していません。学習画面の画像は「最新データ取得」で更新できます。');
+ }finally{gmBusy(false);gmAdvanceStart();gmSummary();gmRenderQueue()}
+}
+function gmAction(action){return async()=>{try{await action()}catch(e){gmMessage(e.message||String(e));gmRenderQueue()}}}
+window.openImageManager=()=>{stop();if(document.body.classList.contains('is-fullscreen'))toggleFullscreen(false);document.body.classList.add('image-manager');$('imageManager').classList.remove('hidden');$('gmDeck').replaceChildren(...decks.map(d=>new Option(d.name,d.id)));$('gmDeck').value=decks.some(d=>d.id===gmState.deck)?gmState.deck:selected||decks[0]?.id||'';void gmContext();window.scrollTo(0,0);return true};
+
+$('gmClose').onclick=()=>{document.body.classList.remove('image-manager');$('imageManager').classList.add('hidden')};
+$('gmDeck').onchange=()=>void gmContext();$('gmKind').onchange=()=>void gmContext();
+$('gmLoad').onclick=gmAction(gmLoad);
+for(const id of ['gmStart','gmCount','gmMissing']){const update=()=>{gmInvalidatePrompt();gmRemember();gmSummary()};$(id).oninput=update;$(id).onchange=update}
+$('gmClearPrompt').onclick=()=>gmInvalidatePrompt('依頼文を削除しました。開始位置と枚数を確認して「依頼文を準備」を押してください。');
+$('gmReferenceUrl').oninput=()=>{gmInvalidatePrompt();gmRemember()};$('gmWord').onchange=()=>gmInvalidatePrompt();
+$('gmFolderSave').onclick=gmAction(()=>{if(!gmFolderId($('gmFolder').value))throw Error('Google DriveフォルダのURLを入力してください');gmRemember();gmUpdateFolder();gmMessage('選択中のリスト・画像の種類の保存先を登録しました。')});
+$('gmFolder').oninput=()=>{gmInvalidatePrompt();gmUpdateFolder()};$('gmSheet').oninput=()=>gmInvalidatePrompt();$('gmSheet').onchange=()=>{gmInvalidatePrompt();gmState.tabs=[];$('gmTab').replaceChildren(new Option('Google接続後に選択',''));gmSettings[gmKey()]={...gmConfig(),sheet:$('gmSheet').value.trim(),tabId:''};store('imageManagerSettings',gmSettings)};
+$('gmTab').onchange=()=>{gmInvalidatePrompt();gmRemember()};$('gmConnect').onclick=gmAction(gmTabs);
+$('gmRef').onchange=gmAction(async()=>{const file=$('gmRef').files[0];if(!file)return;await gmValidateImage(file);await gmReferencePut(gmKey(),file);$('gmReferenceUrl').value='';gmRemember();gmInvalidatePrompt();gmState.reference=file;gmPreview($('gmReference'),file);gmMessage('見本画像をこのリスト・画像の種類に保存しました。')});
+$('gmSampleFile').onchange=gmAction(async()=>{const file=$('gmSampleFile').files[0];if(!file)return;await gmValidateImage(file);gmState.sample=file;gmPreview($('gmSamplePreview'),file);gmMessage('サンプルを表示しました。Driveにはまだ保存していません。')});
+$('gmAdopt').onclick=gmAction(async()=>{if(!gmState.sample)throw Error('先に作成したサンプルを登録してください');await gmReferencePut(gmKey(),gmState.sample);$('gmReferenceUrl').value='';gmRemember();gmInvalidatePrompt();gmState.reference=gmState.sample;gmPreview($('gmReference'),gmState.reference);gmMessage('サンプルを見本に採用しました。今後はこの画像をChatGPTに添付してください。')});
+$('gmSample').onclick=gmAction(()=>gmPrepare(true));$('gmRedo').onclick=gmAction(()=>{gmPrepare(true);gmMessage('作り直し用の指示文を準備しました。変更点を追記してChatGPTへ渡してください。')});$('gmPrepare').onclick=gmAction(gmPrepareUnified);
+$('gmCopy').onclick=gmAction(async()=>{if(!$('gmPrompt').value)throw Error('先に作成指示を準備してください');try{await navigator.clipboard.writeText($('gmPrompt').value)}catch(e){$('gmPrompt').focus();$('gmPrompt').select();if(!document.execCommand('copy'))throw Error('自動コピーができません。選択された依頼文を長押ししてコピーしてください。')}gmMessage('保存先URLを含む依頼文をコピーしました。見本画像と一緒にGPTへ貼り付けてください。')});
+$('gmFiles').onchange=gmAction(async()=>{if(!gmState.rows.length)throw Error('先に学習リストを読み込んでください');for(const file of $('gmFiles').files){await gmValidateImage(file);const name=file.name.replace(/\.[^.]+$/,'');const row=gmState.rows.find(r=>wordKey(gmImageFileStem(r.word,gmState.kind))===wordKey(name))||gmState.rows.find(r=>wordKey(r.word)===wordKey(name));gmState.queue.push({file,word:row?.word||'',confirmed:false,status:''})}gmRenderQueue();$('gmFiles').value='';gmMessage('画像を登録しました。対象単語と対応確認にチェックしてから保存してください。')});
+$('gmSaveImages').onclick=gmAction(gmSave);
+$('gmBatchRefresh').onclick=gmAction(gmLoad);
+
+
+</script></body></html>
