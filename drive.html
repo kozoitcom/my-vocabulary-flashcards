@@ -176,7 +176,7 @@ function isVol2Deck(d){return String(d?.url||'').includes(vol2SheetId)}
 if(!decks.some(isVol2Deck)){const added={id:'eiken-grade1-vol02',name:'英検1級 Vol.02（200語）',url:'https://docs.google.com/spreadsheets/d/'+vol2SheetId+'/export?format=csv&gid=1392911264'};localDecks.push(added);decks.push(added);store('decks',localDecks)}
 async function readDeckRows(d,interactive=false){
  if(isVol2Deck(d)){
- if(!interactive)throw Error('非公開シートです。「選択したリストを読み込む」からGoogle接続してください');
+ let connected=false;try{connected=!!gmState.token&&gmState.expires>Date.now()+30000}catch{}if(!interactive&&!connected)throw Error('非公開シートです。「選択したリストを読み込む」からGoogle接続してください');
  await gmToken();const result=await gmAPI('https://sheets.googleapis.com/v4/spreadsheets/'+vol2SheetId+'/values/'+encodeURIComponent("'英検1級 Vol.02'!A1:N201"));return result.values||[];
  }
  const url=new URL(d.url);url.searchParams.set('_ml_refresh',String(Date.now()));const res=await fetch(url.href,{cache:'no-store'});if(!res.ok)throw Error('シート読み込み HTTP '+res.status);const text=await res.text();if(/^\s*</.test(text))throw Error('シートの閲覧権限を確認してください');return parseCSV(text)
