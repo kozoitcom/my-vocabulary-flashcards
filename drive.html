@@ -277,7 +277,6 @@ function registerPre2Volumes(){
  }
  if(added)store('decks',localDecks);
 }
-registerPre2Volumes();
 async function readDeckRows(d,interactive=false){
 
  const url=new URL(d.url);url.searchParams.set('_ml_refresh',String(Date.now()));const res=await fetch(url.href,{cache:'no-store'});if(!res.ok)throw Error('シート読み込み HTTP '+res.status);const text=await res.text();if(/^\s*</.test(text))throw Error('シートの閲覧権限を確認してください');return parseCSV(text)
@@ -718,6 +717,7 @@ $('knownBackupFile').onchange=async(e)=>{
  }catch(err){setStatus('復元失敗：'+err.message)}
  e.target.value='';
 };
+registerPre2Volumes();
 rebuildSelect();activate(decks.some(d=>d.id===selected)?selected:(decks[0]?.id||''));if(selected)sync(true);
 void refreshImageFolder();
 
